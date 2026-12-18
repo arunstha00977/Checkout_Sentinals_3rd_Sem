@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>Shop safely. We guard every checkout.</h1>
+    <p>Checkout Sentinels is an online store for privacy and security gear. Our Sentinel watches
+       every login and order for signs of attack, so your account and payments stay safe.</p>
+</section>
+
+<section class="features">
+    <article class="card">
+        <h2>Hashed passwords</h2>
+        <p>Your password is never stored as plain text.</p>
+    </article>
+    <article class="card">
+        <h2>Brute-force guard</h2>
+        <p>Too many wrong passwords and the account is blocked for a while.</p>
+    </article>
+    <article class="card">
+        <h2>Order monitoring</h2>
+        <p>Unusual orders are flagged for an admin to review before shipping.</p>
+    </article>
+</section>
+{% endblock %}
