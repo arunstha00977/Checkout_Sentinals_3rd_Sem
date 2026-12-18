@@ -1,5 +1,5 @@
 """Admin panel. Every route here needs the 'admin' role (role-based access control)."""
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from db import execute, query
 from security import admin_required
@@ -14,8 +14,15 @@ def dashboard():
     stats = {
         "users": query("SELECT COUNT(*) AS n FROM users", one=True)["n"],
         "products": query("SELECT COUNT(*) AS n FROM products", one=True)["n"],
+        "orders": query("SELECT COUNT(*) AS n FROM orders", one=True)["n"],
+        "flagged": query("SELECT COUNT(*) AS n FROM orders WHERE status = 'flagged'", one=True)["n"],
+        "open_alerts": query("SELECT COUNT(*) AS n FROM security_alerts WHERE status = 'open'", one=True)["n"],
+        "failed_logins": query("""SELECT COUNT(*) AS n FROM login_attempts
+                                  WHERE success = FALSE AND created_at > NOW() - INTERVAL 1 DAY""", one=True)["n"],
     }
-    return render_template("admin/dashboard.html", stats=stats)
+    recent_alerts = query("""SELECT * FROM security_alerts WHERE status = 'open'
+                             ORDER BY created_at DESC LIMIT 5""")
+    return render_template("admin/dashboard.html", stats=stats, recent_alerts=recent_alerts)
 
 
 # ---------- Products CRUD ----------
@@ -148,3 +155,78 @@ def alert_delete(alert_id):
     execute("DELETE FROM security_alerts WHERE id = %s", (alert_id,))
     flash("Alert deleted.", "info")
     return redirect(url_for("admin.alerts"))
+
+
+# ---------- Orders (read + update status) ----------
+
+ORDER_STATUSES = ("pending", "flagged", "shipped", "cancelled")
+
+
+@bp.route("/orders")
+@admin_required
+def orders():
+    rows = query("""SELECT o.*, u.username FROM orders o JOIN users u ON u.id = o.user_id
+                    ORDER BY FIELD(o.status, 'flagged', 'pending', 'shipped', 'cancelled'), o.created_at DESC""")
+    return render_template("admin/orders.html", orders=rows)
+
+
+@bp.route("/orders/<int:order_id>", methods=["GET", "POST"])
+@admin_required
+def order_detail(order_id):
+    order = query("""SELECT o.*, u.username FROM orders o JOIN users u ON u.id = o.user_id
+                     WHERE o.id = %s""", (order_id,), one=True)
+    if order is None:
+        abort(404)
+    if request.method == "POST":
+        new_status = request.form.get("status")
+        if new_status not in ORDER_STATUSES:
+            flash("Invalid status.", "danger")
+        elif order["status"] == "cancelled":
+            flash("A cancelled order cannot be changed.", "warning")
+        else:
+            if new_status == "cancelled":
+                from orders import restore_stock
+                restore_stock(order_id)
+            execute("UPDATE orders SET status = %s WHERE id = %s", (new_status, order_id))
+            flash(f"Order #{order_id} is now {new_status}.", "success")
+            return redirect(url_for("admin.orders"))
+    items = query("SELECT * FROM order_items WHERE order_id = %s", (order_id,))
+    alerts = query("SELECT * FROM security_alerts WHERE order_id = %s ORDER BY created_at", (order_id,))
+    return render_template("admin/order_detail.html", order=order, items=items, alerts=alerts,
+                           statuses=ORDER_STATUSES)
+
+
+# ---------- Users (read, change role, lock/unlock, delete) ----------
+
+@bp.route("/users")
+@admin_required
+def users():
+    rows = query("SELECT id, username, email, role, is_locked, created_at FROM users ORDER BY id")
+    return render_template("admin/users.html", users=rows)
+
+
+@bp.route("/users/<int:user_id>/update", methods=["POST"])
+@admin_required
+def user_update(user_id):
+    if user_id == g.user["id"]:
+        flash("You cannot change your own role or lock yourself out.", "warning")
+        return redirect(url_for("admin.users"))
+    role = request.form.get("role")
+    locked = request.form.get("is_locked") == "1"
+    if role not in ("customer", "admin"):
+        flash("Invalid role.", "danger")
+    else:
+        execute("UPDATE users SET role = %s, is_locked = %s WHERE id = %s", (role, locked, user_id))
+        flash("User updated.", "success")
+    return redirect(url_for("admin.users"))
+
+
+@bp.route("/users/<int:user_id>/delete", methods=["POST"])
+@admin_required
+def user_delete(user_id):
+    if user_id == g.user["id"]:
+        flash("You cannot delete your own account here.", "warning")
+    else:
+        execute("DELETE FROM users WHERE id = %s", (user_id,))
+        flash("User deleted.", "info")
+    return redirect(url_for("admin.users"))

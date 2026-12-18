@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Manage users{% endblock %}
+{% block content %}
+<h1>Users</h1>
+{% include "admin/_nav.html" %}
+<div class="table-wrap">
+<table>
+    <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Account</th><th>Joined</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+        <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="tag tag-{{ u.role }}">{{ u.role }}</span></td>
+            <td><span class="tag tag-{{ 'locked' if u.is_locked else 'active' }}">{{ "locked" if u.is_locked else "active" }}</span></td>
+            <td>{{ u.created_at.strftime("%Y-%m-%d") }}</td>
+            <td>
+                {% if u.id != g.user.id %}
+                <div class="actions">
+                    <form class="actions" method="post" action="{{ url_for('admin.user_update', user_id=u.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <select name="role" aria-label="Role">
+                            <option value="customer" {{ "selected" if u.role == "customer" }}>Customer</option>
+                            <option value="admin" {{ "selected" if u.role == "admin" }}>Admin</option>
+                        </select>
+                        <select name="is_locked" aria-label="Account">
+                            <option value="0" {{ "selected" if not u.is_locked }}>Active</option>
+                            <option value="1" {{ "selected" if u.is_locked }}>Locked</option>
+                        </select>
+                        <button class="btn btn-small" type="submit">Save</button>
+                    </form>
+                    <form class="inline-form" method="post" action="{{ url_for('admin.user_delete', user_id=u.id) }}"
+                          data-confirm="Delete user {{ u.username }} and their orders?">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                    </form>
+                </div>
+                {% else %}
+                    (you)
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

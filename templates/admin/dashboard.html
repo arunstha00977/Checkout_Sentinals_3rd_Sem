@@ -6,5 +6,21 @@
 <section class="stats">
     <article class="card"><h2>{{ stats.users }}</h2><p>Users</p></article>
     <article class="card"><h2>{{ stats.products }}</h2><p>Products</p></article>
+    <article class="card"><h2>{{ stats.orders }}</h2><p>Orders</p></article>
+    <article class="card"><h2>{{ stats.flagged }}</h2><p>Flagged orders</p></article>
+    <article class="card"><h2>{{ stats.open_alerts }}</h2><p>Open Sentinel alerts</p></article>
+    <article class="card"><h2>{{ stats.failed_logins }}</h2><p>Failed logins (24h)</p></article>
 </section>
+
+<h2>Latest open alerts</h2>
+{% if recent_alerts %}
+<ul class="card summary">
+    {% for a in recent_alerts %}
+        <li><span class="tag tag-{{ a.severity }}">{{ a.severity }}</span>
+            <a href="{{ url_for('admin.alert_detail', alert_id=a.id) }}">{{ a.description }}</a></li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No open alerts. All quiet.</p>
+{% endif %}
 {% endblock %}
