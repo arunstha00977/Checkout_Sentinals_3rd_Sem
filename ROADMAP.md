@@ -47,3 +47,4 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [ ] Day 43: Tests for admin CRUD and role-based access
 - [ ] Day 44: Tests for checkout, stock locking and IDOR protection
 - [ ] Day 45: Final README update: features, security table, how to test
+- [ ] Day 46: Final review: fix any bugs found, tidy code and comments
