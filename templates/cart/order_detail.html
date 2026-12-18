@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<section class="card form-card wide">
+    <h1>Order #{{ order.id }} <span class="tag tag-{{ order.status }}">{{ order.status }}</span></h1>
+    <p><strong>Placed:</strong> {{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</p>
+    <p><strong>Ship to:</strong> {{ order.full_name }}, {{ order.phone }}<br>{{ order.shipping_address }}</p>
+    <p><strong>Payment:</strong> {{ {"cod": "Cash on delivery", "esewa": "eSewa", "khalti": "Khalti"}[order.payment_method] }}</p>
+    {% if order.status == "flagged" %}
+        <p class="flash flash-warning">The Sentinel flagged this order for a security check. An admin will review it soon.</p>
+    {% endif %}
+    <ul class="summary">
+        {% for i in items %}
+            <li>{{ i.quantity }} &times; {{ i.product_name }} @ NPR {{ "{:,.2f}".format(i.unit_price) }}</li>
+        {% endfor %}
+    </ul>
+    <p class="price">Total: NPR {{ "{:,.2f}".format(order.total) }}</p>
+    <div class="actions">
+        <a class="btn btn-secondary" href="{{ url_for('orders.my_orders') }}">My orders</a>
+        {% if order.status in ("pending", "flagged") and order.user_id == g.user.id %}
+        <form class="inline-form" method="post" action="{{ url_for('orders.order_cancel', order_id=order.id) }}"
+              data-confirm="Cancel this order?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-danger" type="submit">Cancel order</button>
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

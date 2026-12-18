@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Your cart{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if items %}
+<div class="table-wrap">
+<table>
+    <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr></thead>
+    <tbody>
+    {% for item in items %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>NPR {{ "{:,.2f}".format(item.product.price) }}</td>
+            <td>
+                <form class="actions" method="post" action="{{ url_for('orders.cart_update', product_id=item.product.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ [item.product.stock, 99]|min }}" class="qty">
+                    <button class="btn btn-small btn-secondary" type="submit">Update</button>
+                </form>
+            </td>
+            <td>NPR {{ "{:,.2f}".format(item.subtotal) }}</td>
+            <td>
+                <form class="inline-form" method="post" action="{{ url_for('orders.cart_remove', product_id=item.product.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-small btn-danger" type="submit">Remove</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+<div class="toolbar cart-total">
+    <p class="price">Total: NPR {{ "{:,.2f}".format(total) }}</p>
+    <a class="btn" href="{{ url_for('orders.checkout') }}">Proceed to checkout</a>
+</div>
+{% else %}
+<p>Your cart is empty. <a href="{{ url_for('shop.products') }}">Go shopping</a>.</p>
+{% endif %}
+{% endblock %}

@@ -20,9 +20,11 @@ def create_app():
     import auth
     import shop
     import admin
+    import orders
     app.register_blueprint(auth.bp)
     app.register_blueprint(shop.bp)
     app.register_blueprint(admin.bp)
+    app.register_blueprint(orders.bp)
 
     @app.after_request
     def set_security_headers(response):

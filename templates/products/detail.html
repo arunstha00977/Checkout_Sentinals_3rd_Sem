@@ -6,6 +6,14 @@
     <p>{{ product.description }}</p>
     <div class="price">NPR {{ "{:,.2f}".format(product.price) }}</div>
     <p class="stock">{{ product.stock }} in stock</p>
+    {% set p = product %}
+        {% if p.stock > 0 %}
+        <form class="actions" method="post" action="{{ url_for('orders.cart_add', product_id=p.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="number" name="quantity" value="1" min="1" max="{{ [p.stock, 99]|min }}" class="qty" aria-label="Quantity">
+            <button class="btn" type="submit">Add to cart</button>
+        </form>
+        {% endif %}
     <p><a href="{{ url_for('shop.products') }}">&larr; Back to shop</a></p>
 </article>
 {% endblock %}

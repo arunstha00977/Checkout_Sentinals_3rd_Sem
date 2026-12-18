@@ -178,3 +178,9 @@ tr:hover td { background: #f8fafc; }
 
 /* ----- Admin ----- */
 .admin-nav { margin-bottom: 1rem; }
+
+/* ----- Cart ----- */
+.qty { width: 5rem; }
+.summary { margin: 1rem 0 1rem 1.2rem; }
+.cart-total { margin-top: 1rem; }
+.product-grid form { margin-top: .5rem; }
