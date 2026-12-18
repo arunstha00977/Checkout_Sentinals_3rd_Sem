@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1>Shop</h1>
+    <form method="get" class="actions">
+        <input type="search" name="q" value="{{ search }}" placeholder="Search products" maxlength="100">
+        <button class="btn" type="submit">Search</button>
+    </form>
+</div>
+
+{% if products %}
+<section class="product-grid">
+    {% for p in products %}
+    <article class="card">
+        <h2><a href="{{ url_for('shop.product_detail', product_id=p.id) }}">{{ p.name }}</a></h2>
+        <p>{{ p.description }}</p>
+        <div class="price">NPR {{ "{:,.2f}".format(p.price) }}</div>
+        {% if p.stock > 0 %}
+            <div class="stock">{{ p.stock }} in stock</div>
+        {% else %}
+            <div class="stock">Out of stock</div>
+        {% endif %}
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<p>No products found.</p>
+{% endif %}
+{% endblock %}
