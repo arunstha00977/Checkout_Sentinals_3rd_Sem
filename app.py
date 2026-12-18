@@ -4,6 +4,7 @@ from flask_wtf.csrf import CSRFProtect
 
 import db
 from config import Config
+from security import load_logged_in_user
 
 csrf = CSRFProtect()
 
@@ -14,6 +15,10 @@ def create_app():
 
     csrf.init_app(app)   # every POST form must carry a valid CSRF token
     db.init_app(app)
+    app.before_request(load_logged_in_user)
+
+    import auth
+    app.register_blueprint(auth.bp)
 
     @app.after_request
     def set_security_headers(response):
