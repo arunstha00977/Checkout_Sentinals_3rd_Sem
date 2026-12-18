@@ -35,6 +35,9 @@
     <a class="btn" href="{{ url_for('orders.checkout') }}">Proceed to checkout</a>
 </div>
 {% else %}
-<p>Your cart is empty. <a href="{{ url_for('shop.products') }}">Go shopping</a>.</p>
+<div class="card empty-state">
+    <p>Your cart is empty.</p>
+    <a class="btn" href="{{ url_for('shop.products') }}">Go shopping</a>
+</div>
 {% endif %}
 {% endblock %}
