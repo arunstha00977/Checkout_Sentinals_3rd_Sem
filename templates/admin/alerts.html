@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Sentinel alerts{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1>&#128737; Sentinel alerts</h1>
+    <a class="btn" href="{{ url_for('admin.alert_create') }}">+ Report incident</a>
+</div>
+{% include "admin/_nav.html" %}
+<p class="actions">
+    Show:
+    {% for s in ("open", "resolved", "all") %}
+        <a class="btn btn-small {{ '' if s == status else 'btn-secondary' }}" href="{{ url_for('admin.alerts', status=s) }}">{{ s|capitalize }}</a>
+    {% endfor %}
+</p>
+<div class="table-wrap">
+<table>
+    <thead><tr><th>ID</th><th>Severity</th><th>Type</th><th>Description</th><th>User</th><th>IP</th><th>When</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for a in alerts %}
+        <tr>
+            <td>{{ a.id }}</td>
+            <td><span class="tag tag-{{ a.severity }}">{{ a.severity }}</span></td>
+            <td>{{ a.alert_type.replace("_", " ") }}</td>
+            <td>{{ a.description }}</td>
+            <td>{{ a.username or "-" }}</td>
+            <td>{{ a.ip_address or "-" }}</td>
+            <td>{{ a.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td><span class="tag tag-{{ a.status }}">{{ a.status }}</span></td>
+            <td class="actions">
+                <a class="btn btn-small" href="{{ url_for('admin.alert_detail', alert_id=a.id) }}">Review</a>
+                <form class="inline-form" method="post" action="{{ url_for('admin.alert_delete', alert_id=a.id) }}"
+                      data-confirm="Delete alert #{{ a.id }}?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="9">No alerts. All quiet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}
