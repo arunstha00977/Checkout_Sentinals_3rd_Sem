@@ -17,6 +17,7 @@ def get_db():
             user=cfg["DB_USER"],
             password=cfg["DB_PASSWORD"],
             database=cfg["DB_NAME"],
+            autocommit=True,   # each query is saved straight away; checkout uses an explicit transaction
         )
     return g.db
 

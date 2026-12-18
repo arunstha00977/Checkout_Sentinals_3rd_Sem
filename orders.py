@@ -1,0 +1,214 @@
+"""Cart, checkout and the customer's own orders."""
+from decimal import Decimal
+
+from flask import (Blueprint, abort, flash, g, redirect, render_template, request,
+                   session, url_for)
+
+import sentinel
+from db import execute, get_db, query
+from security import login_required
+from validators import parse_quantity, validate_checkout
+
+bp = Blueprint("orders", __name__)
+
+
+def get_cart():
+    """Cart lives in the (signed) session as {product_id: quantity}."""
+    return session.setdefault("cart", {})
+
+
+def cart_items():
+    """Load cart products from the database. Prices always come from the DB, never the browser."""
+    cart = get_cart()
+    if not cart:
+        return [], Decimal("0")
+    ids = [int(pid) for pid in cart]
+    placeholders = ", ".join(["%s"] * len(ids))
+    products = query(f"SELECT * FROM products WHERE id IN ({placeholders})", tuple(ids))
+    items, total = [], Decimal("0")
+    for p in products:
+        qty = cart[str(p["id"])]
+        subtotal = p["price"] * qty
+        total += subtotal
+        items.append({"product": p, "quantity": qty, "subtotal": subtotal})
+    return items, total
+
+
+# ---------- Cart ----------
+
+@bp.route("/cart")
+@login_required
+def cart():
+    items, total = cart_items()
+    return render_template("cart/cart.html", items=items, total=total)
+
+
+@bp.route("/cart/add/<int:product_id>", methods=["POST"])
+@login_required
+def cart_add(product_id):
+    product = query("SELECT id, name, stock FROM products WHERE id = %s", (product_id,), one=True)
+    if product is None:
+        abort(404)
+    qty = parse_quantity(request.form.get("quantity", 1))
+    if qty is None:
+        flash("Quantity must be between 1 and 99.", "danger")
+        return redirect(url_for("shop.product_detail", product_id=product_id))
+    cart = get_cart()
+    new_qty = cart.get(str(product_id), 0) + qty
+    if new_qty > product["stock"]:
+        flash(f"Sorry, only {product['stock']} of {product['name']} in stock.", "warning")
+    else:
+        cart[str(product_id)] = new_qty
+        session.modified = True
+        flash(f"Added {product['name']} to your cart.", "success")
+    return redirect(url_for("orders.cart"))
+
+
+@bp.route("/cart/update/<int:product_id>", methods=["POST"])
+@login_required
+def cart_update(product_id):
+    cart = get_cart()
+    qty = parse_quantity(request.form.get("quantity"))
+    product = query("SELECT stock FROM products WHERE id = %s", (product_id,), one=True)
+    if str(product_id) not in cart or product is None:
+        abort(404)
+    if qty is None or qty > product["stock"]:
+        flash("Enter a quantity between 1 and the amount in stock.", "danger")
+    else:
+        cart[str(product_id)] = qty
+        session.modified = True
+        flash("Cart updated.", "success")
+    return redirect(url_for("orders.cart"))
+
+
+@bp.route("/cart/remove/<int:product_id>", methods=["POST"])
+@login_required
+def cart_remove(product_id):
+    get_cart().pop(str(product_id), None)
+    session.modified = True
+    flash("Item removed.", "info")
+    return redirect(url_for("orders.cart"))
+
+
+# ---------- Checkout ----------
+
+@bp.route("/checkout", methods=["GET", "POST"])
+@login_required
+def checkout():
+    items, total = cart_items()
+    if not items:
+        flash("Your cart is empty.", "warning")
+        return redirect(url_for("shop.products"))
+
+    form = {"full_name": "", "phone": "", "address": "", "payment_method": "cod"}
+    if request.method == "POST":
+        form = {k: request.form.get(k, "").strip() for k in form}
+        errors = validate_checkout(form["full_name"], form["phone"], form["address"], form["payment_method"])
+        if errors:
+            for e in errors:
+                flash(e, "danger")
+            return render_template("cart/checkout.html", items=items, total=total, form=form)
+
+        order_id = place_order(items, form)
+        if order_id is None:
+            return redirect(url_for("orders.cart"))
+
+        session.pop("cart", None)
+        order_total = sum(i["subtotal"] for i in items)
+        if sentinel.check_order(g.user["id"], order_id, order_total):
+            execute("UPDATE orders SET status = 'flagged' WHERE id = %s", (order_id,))
+            flash(f"Order #{order_id} placed. Our Sentinel is holding it for a quick security "
+                  "review before it ships.", "warning")
+        else:
+            flash(f"Order #{order_id} placed. Thank you!", "success")
+        return redirect(url_for("orders.order_detail", order_id=order_id))
+
+    return render_template("cart/checkout.html", items=items, total=total, form=form)
+
+
+def place_order(items, form):
+    """Create the order in one transaction, locking product rows so stock can't go negative."""
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    try:
+        db.start_transaction()
+        total = Decimal("0")
+        for item in items:
+            cursor.execute("SELECT id, name, price, stock FROM products WHERE id = %s FOR UPDATE",
+                           (item["product"]["id"],))
+            p = cursor.fetchone()
+            if p is None or p["stock"] < item["quantity"]:
+                db.rollback()
+                flash(f"Not enough stock for {item['product']['name']}. Please update your cart.", "danger")
+                return None
+            item["product"] = p
+            item["subtotal"] = p["price"] * item["quantity"]
+            total += item["subtotal"]
+
+        cursor.execute(
+            """INSERT INTO orders (user_id, full_name, phone, shipping_address, payment_method, total)
+               VALUES (%s, %s, %s, %s, %s, %s)""",
+            (g.user["id"], form["full_name"], form["phone"], form["address"], form["payment_method"], total),
+        )
+        order_id = cursor.lastrowid
+        for item in items:
+            p = item["product"]
+            cursor.execute(
+                """INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price)
+                   VALUES (%s, %s, %s, %s, %s)""",
+                (order_id, p["id"], p["name"], item["quantity"], p["price"]),
+            )
+            cursor.execute("UPDATE products SET stock = stock - %s WHERE id = %s", (item["quantity"], p["id"]))
+        db.commit()
+        return order_id
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        cursor.close()
+
+
+# ---------- My orders ----------
+
+@bp.route("/orders")
+@login_required
+def my_orders():
+    rows = query("SELECT * FROM orders WHERE user_id = %s ORDER BY created_at DESC", (g.user["id"],))
+    return render_template("cart/orders.html", orders=rows)
+
+
+def get_own_order(order_id):
+    """Load an order only if it belongs to the logged-in user (admins can see all).
+    This stops users reading other people's orders by changing the number in the URL (IDOR)."""
+    order = query("SELECT * FROM orders WHERE id = %s", (order_id,), one=True)
+    if order is None or (order["user_id"] != g.user["id"] and g.user["role"] != "admin"):
+        abort(404)
+    return order
+
+
+@bp.route("/orders/<int:order_id>")
+@login_required
+def order_detail(order_id):
+    order = get_own_order(order_id)
+    items = query("SELECT * FROM order_items WHERE order_id = %s", (order_id,))
+    return render_template("cart/order_detail.html", order=order, items=items)
+
+
+@bp.route("/orders/<int:order_id>/cancel", methods=["POST"])
+@login_required
+def order_cancel(order_id):
+    order = get_own_order(order_id)
+    if order["status"] not in ("pending", "flagged"):
+        flash("This order can no longer be cancelled.", "warning")
+    else:
+        restore_stock(order_id)
+        execute("UPDATE orders SET status = 'cancelled' WHERE id = %s", (order_id,))
+        flash(f"Order #{order_id} cancelled.", "info")
+    return redirect(url_for("orders.order_detail", order_id=order_id))
+
+
+def restore_stock(order_id):
+    for item in query("SELECT product_id, quantity FROM order_items WHERE order_id = %s", (order_id,)):
+        if item["product_id"]:
+            execute("UPDATE products SET stock = stock + %s WHERE id = %s",
+                    (item["quantity"], item["product_id"]))

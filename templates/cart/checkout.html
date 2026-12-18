@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<section class="card form-card wide">
+    <h1>Checkout</h1>
+    <ul class="summary">
+        {% for item in items %}
+            <li>{{ item.quantity }} &times; {{ item.product.name }} &mdash; NPR {{ "{:,.2f}".format(item.subtotal) }}</li>
+        {% endfor %}
+    </ul>
+    <p class="price">Total: NPR {{ "{:,.2f}".format(total) }}</p>
+
+    <form method="post" novalidate data-validate="checkout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="full_name">Full name</label>
+            <input type="text" id="full_name" name="full_name" value="{{ form.full_name }}" required maxlength="100" autocomplete="name">
+        </div>
+        <div class="form-group">
+            <label for="phone">Mobile number</label>
+            <input type="tel" id="phone" name="phone" value="{{ form.phone }}" required pattern="(98|97)[0-9]{8}" maxlength="10" autocomplete="tel">
+            <span class="hint">10 digits, starting with 98 or 97.</span>
+        </div>
+        <div class="form-group">
+            <label for="address">Shipping address</label>
+            <textarea id="address" name="address" rows="3" required minlength="10" maxlength="255">{{ form.address }}</textarea>
+        </div>
+        <div class="form-group">
+            <label for="payment_method">Payment method</label>
+            <select id="payment_method" name="payment_method">
+                <option value="cod" {{ "selected" if form.payment_method == "cod" }}>Cash on delivery</option>
+                <option value="esewa" {{ "selected" if form.payment_method == "esewa" }}>eSewa (demo)</option>
+                <option value="khalti" {{ "selected" if form.payment_method == "khalti" }}>Khalti (demo)</option>
+            </select>
+            <span class="hint">We never ask for or store card numbers.</span>
+        </div>
+        <button class="btn" type="submit">Place order</button>
+    </form>
+</section>
+{% endblock %}
