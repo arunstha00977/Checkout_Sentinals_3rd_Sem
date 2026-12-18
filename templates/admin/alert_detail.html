@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Alert #{{ alert.id }}{% endblock %}
+{% block content %}
+<section class="card form-card wide">
+    <h1>Alert #{{ alert.id }} <span class="tag tag-{{ alert.severity }}">{{ alert.severity }}</span></h1>
+    <p><strong>Type:</strong> {{ alert.alert_type.replace("_", " ") }}</p>
+    <p><strong>Description:</strong> {{ alert.description }}</p>
+    <p><strong>User:</strong> {{ alert.username or "-" }} &middot; <strong>IP:</strong> {{ alert.ip_address or "-" }}</p>
+    <p><strong>Raised:</strong> {{ alert.created_at.strftime("%Y-%m-%d %H:%M") }}</p>
+    {% if alert.order_id %}
+        <p><strong>Order:</strong> #{{ alert.order_id }}</p>
+    {% endif %}
+
+    <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="open" {{ "selected" if alert.status == "open" }}>Open</option>
+                <option value="resolved" {{ "selected" if alert.status == "resolved" }}>Resolved</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="severity">Severity</label>
+            <select id="severity" name="severity">
+                {% for s in severities %}
+                    <option value="{{ s }}" {{ "selected" if s == alert.severity }}>{{ s|capitalize }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="admin_notes">Admin notes</label>
+            <textarea id="admin_notes" name="admin_notes" rows="4" maxlength="2000">{{ alert.admin_notes or "" }}</textarea>
+        </div>
+        <div class="actions">
+            <button class="btn" type="submit">Save</button>
+            <a class="btn btn-secondary" href="{{ url_for('admin.alerts') }}">Back</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

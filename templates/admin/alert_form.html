@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Report incident{% endblock %}
+{% block content %}
+<section class="card form-card wide">
+    <h1>Report a security incident</h1>
+    <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="severity">Severity</label>
+            <select id="severity" name="severity">
+                {% for s in severities %}
+                    <option value="{{ s }}" {{ "selected" if s == form.severity }}>{{ s|capitalize }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="description">What happened?</label>
+            <textarea id="description" name="description" rows="3" required minlength="5" maxlength="255">{{ form.description }}</textarea>
+        </div>
+        <div class="actions">
+            <button class="btn" type="submit">Save</button>
+            <a class="btn btn-secondary" href="{{ url_for('admin.alerts') }}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
