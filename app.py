@@ -1,6 +1,6 @@
 """Checkout Sentinels - a secure online shop with a built-in security monitor."""
 from flask import Flask, render_template
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import db
 from config import Config
@@ -41,7 +41,38 @@ def create_app():
     def index():
         return render_template("index.html")
 
+    register_error_handlers(app)
+
     return app
+
+
+def register_error_handlers(app):
+    """Friendly error pages. Details of server errors are never shown to the visitor."""
+    def page(code, title, message):
+        return render_template("errors/error.html", code=code, title=title, message=message), code
+
+    @app.errorhandler(CSRFError)
+    def csrf_error(e):
+        return page(400, "Form expired", "Your form was missing a security token or it expired. "
+                                         "Go back, refresh the page and try again.")
+
+    @app.errorhandler(403)
+    def forbidden(e):
+        return page(403, "Access denied", "You do not have permission to view this page. "
+                                          "This attempt has been logged.")
+
+    @app.errorhandler(404)
+    def not_found(e):
+        return page(404, "Page not found", "The page you are looking for does not exist.")
+
+    @app.errorhandler(405)
+    def method_not_allowed(e):
+        return page(405, "Not allowed", "That action is not allowed here.")
+
+    @app.errorhandler(500)
+    def server_error(e):
+        app.logger.exception("Server error")
+        return page(500, "Something went wrong", "Please try again in a moment.")
 
 
 app = create_app()
