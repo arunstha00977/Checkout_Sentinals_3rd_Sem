@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Admin panel</h1>
+{% include "admin/_nav.html" %}
+<section class="stats">
+    <article class="card"><h2>{{ stats.users }}</h2><p>Users</p></article>
+    <article class="card"><h2>{{ stats.products }}</h2><p>Products</p></article>
+</section>
+{% endblock %}
