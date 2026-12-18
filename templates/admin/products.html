@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Manage products{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1>Products</h1>
+    <a class="btn" href="{{ url_for('admin.product_create') }}">+ Add product</a>
+</div>
+{% include "admin/_nav.html" %}
+<div class="table-wrap">
+<table>
+    <thead><tr><th>ID</th><th>Name</th><th>Price (NPR)</th><th>Stock</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for p in products %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.name }}</td>
+            <td>{{ "{:,.2f}".format(p.price) }}</td>
+            <td>{{ p.stock }}</td>
+            <td class="actions">
+                <a class="btn btn-small" href="{{ url_for('admin.product_edit', product_id=p.id) }}">Edit</a>
+                <form class="inline-form" method="post" action="{{ url_for('admin.product_delete', product_id=p.id) }}"
+                      data-confirm="Delete {{ p.name }}?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5">No products yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}
