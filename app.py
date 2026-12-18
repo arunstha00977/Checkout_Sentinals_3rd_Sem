@@ -18,7 +18,9 @@ def create_app():
     app.before_request(load_logged_in_user)
 
     import auth
+    import shop
     app.register_blueprint(auth.bp)
+    app.register_blueprint(shop.bp)
 
     @app.after_request
     def set_security_headers(response):

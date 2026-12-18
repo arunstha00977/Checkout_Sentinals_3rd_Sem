@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<article class="card form-card wide">
+    <h1>{{ product.name }}</h1>
+    <p>{{ product.description }}</p>
+    <div class="price">NPR {{ "{:,.2f}".format(product.price) }}</div>
+    <p class="stock">{{ product.stock }} in stock</p>
+    <p><a href="{{ url_for('shop.products') }}">&larr; Back to shop</a></p>
+</article>
+{% endblock %}
