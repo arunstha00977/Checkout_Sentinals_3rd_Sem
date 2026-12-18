@@ -99,7 +99,8 @@ orders.py         Cart, checkout, my orders
 admin.py          Admin panel: products, orders, users, alerts
 schema.sql        Database tables and sample products
 templates/        Jinja2 HTML templates
-static/css/       Responsive stylesheet (flexbox, media queries)
+static/css/       Responsive stylesheet: design tokens (colours, spacing scale), cards, buttons
+static/fonts/     Self-hosted Inter web font (SIL OFL licence), so the CSP stays self-only
 static/js/        Form validation and confirmations
 ```
 

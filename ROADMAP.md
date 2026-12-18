@@ -5,7 +5,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [x] Day 1: Build the core app (auth, shop, cart, checkout, admin, Sentinel alerts) and README
 
 ## Design and usability first
-- [ ] Day 2: Design system: one clean web font, consistent spacing scale, button and card styles everywhere
+- [x] Day 2: Design system: one clean web font, consistent spacing scale, button and card styles everywhere
 - [ ] Day 3: Product images with safe upload checks (type, size, random filenames) and a placeholder image
 - [ ] Day 4: New homepage: featured products row, "how we keep you safe" section, one clear call to action
 - [ ] Day 5: Plain-language pass: friendly wording for every message, rename admin "Sentinel alerts" to "Security alerts"
