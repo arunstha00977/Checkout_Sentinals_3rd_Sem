@@ -25,6 +25,12 @@ def cart_items():
     ids = [int(pid) for pid in cart]
     placeholders = ", ".join(["%s"] * len(ids))
     products = query(f"SELECT * FROM products WHERE id IN ({placeholders})", tuple(ids))
+    # Drop products that were deleted since they were added to the cart
+    found = {str(p["id"]) for p in products}
+    for pid in list(cart):
+        if pid not in found:
+            cart.pop(pid)
+            session.modified = True
     items, total = [], Decimal("0")
     for p in products:
         qty = cart[str(p["id"])]
