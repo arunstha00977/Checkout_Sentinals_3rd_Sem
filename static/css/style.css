@@ -175,3 +175,6 @@ tr:hover td { background: #f8fafc; }
     .hero h1 { font-size: 1.5rem; }
     th, td { padding: .5rem; font-size: .9rem; }
 }
+
+/* ----- Admin ----- */
+.admin-nav { margin-bottom: 1rem; }
