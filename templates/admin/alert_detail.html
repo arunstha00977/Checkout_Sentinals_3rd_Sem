@@ -8,7 +8,7 @@
     <p><strong>User:</strong> {{ alert.username or "-" }} &middot; <strong>IP:</strong> {{ alert.ip_address or "-" }}</p>
     <p><strong>Raised:</strong> {{ alert.created_at.strftime("%Y-%m-%d %H:%M") }}</p>
     {% if alert.order_id %}
-        <p><strong>Order:</strong> #{{ alert.order_id }}</p>
+        <p><strong>Order:</strong> <a href="{{ url_for('admin.order_detail', order_id=alert.order_id) }}">#{{ alert.order_id }}</a></p>
     {% endif %}
 
     <form method="post" novalidate>
