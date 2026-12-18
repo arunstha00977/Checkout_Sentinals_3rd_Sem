@@ -1,0 +1,34 @@
+"""App configuration. Secrets come from environment variables (.env), never from code."""
+import os
+from datetime import timedelta
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+class Config:
+    SECRET_KEY = os.environ.get("SECRET_KEY") or os.urandom(32).hex()
+
+    # MySQL connection
+    DB_HOST = os.environ.get("DB_HOST", "localhost")
+    DB_PORT = int(os.environ.get("DB_PORT", 3306))
+    DB_USER = os.environ.get("DB_USER", "root")
+    DB_PASSWORD = os.environ.get("DB_PASSWORD", "")
+    DB_NAME = os.environ.get("DB_NAME", "checkout_sentinels")
+
+    # Session cookie hardening
+    SESSION_COOKIE_HTTPONLY = True        # JavaScript cannot read the session cookie
+    SESSION_COOKIE_SAMESITE = "Lax"       # helps against CSRF
+    SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"  # set 1 when using HTTPS
+    PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
+
+    # CSRF tokens (Flask-WTF)
+    WTF_CSRF_TIME_LIMIT = 3600
+
+    # Sentinel rules
+    MAX_FAILED_LOGINS = 5                 # failed logins before the account is blocked
+    LOGIN_WINDOW_MINUTES = 15             # ...within this many minutes
+    LARGE_ORDER_AMOUNT = 50000            # NPR; orders above this are flagged
+    MAX_ORDERS_PER_WINDOW = 3             # more orders than this...
+    ORDER_WINDOW_MINUTES = 10             # ...within this many minutes are flagged
