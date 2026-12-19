@@ -9,7 +9,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [x] Day 3: Product images with safe upload checks (type, size, random filenames) and a placeholder image
 - [ ] Day 4: New homepage: featured products row, "how we keep you safe" section, one clear call to action
 - [ ] Day 5: Plain-language pass: friendly wording for every message, rename admin "Sentinel alerts" to "Security alerts"
-- [ ] Day 6: Checkout progress steps (Cart, Details, Done) and an order confirmation page
+- [ ] Day 6: Checkout progress steps (Cart, Details, Done) as an ordered list (<ol>) and an order confirmation page
 - [ ] Day 7: Live password rules checklist on register (tick each rule as it is met)
 - [ ] Day 8: Mobile navigation menu toggle
 - [ ] Day 9: Footer with About, Privacy, Security and Contact pages (semantic HTML)
@@ -36,7 +36,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [ ] Day 26: Log security events to a rotating log file
 
 ## Shop features
-- [ ] Day 27: Add to cart without reloading (Fetch API), with an "Added" message and live cart count
+- [ ] Day 27: Add to cart without reloading (Fetch API with async/await, try/catch and response status checks), with an "Added" message and live cart count
 - [ ] Day 28: Live product search using the Fetch API and a JSON endpoint
 - [ ] Day 29: Product categories table with admin CRUD
 - [ ] Day 30: Filter the shop by category
@@ -55,8 +55,18 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [ ] Day 41: Alerts-by-type bar chart on the dashboard (pure CSS)
 - [ ] Day 42: Export security alerts to CSV (admin only)
 
+## Course coverage (topics from the campus notes not yet shown)
+- [ ] Day 43: Common meta tags (description, theme-color, favicon) in base.html and cache-busting ?v= on CSS/JS links
+- [ ] Day 44: Cart and order tables with <caption> and a <tfoot> totals row, plus mobile-first media queries so tables stay readable on phones
+- [ ] Day 45: Delivery option radio buttons at checkout (standard or express), checked server-side and priced on the server
+- [ ] Day 46: Product page uses <figure>/<figcaption> for the image and an <aside> with related products
+- [ ] Day 47: Custom confirm dialog (modal) replacing the browser confirm(): toggled with classList, closes on Escape (keydown) and Cancel
+- [ ] Day 48: Live cart subtotal preview in JavaScript using map/reduce, destructuring and template literals (server still calculates the real price)
+- [ ] Day 49: JSON API for "my orders" (/api/orders and /api/orders/<id>) with an ownership check so other users' orders return 404 (IDOR), plus a short note on inspecting it in DevTools
+- [ ] Day 50: Admin dashboard counters loaded with async/await and Promise.all from admin-only JSON endpoints, with a friendly error message if a request fails
+
 ## Finish
-- [ ] Day 43: Demo data seed command
-- [ ] Day 44: Tests for admin CRUD and role-based access
-- [ ] Day 45: Tests for checkout, stock locking and IDOR protection
-- [ ] Day 46: Final review: fix bugs, tidy code and comments, update README with screenshots section and how to test
+- [ ] Day 51: Demo data seed command
+- [ ] Day 52: Tests for admin CRUD and role-based access
+- [ ] Day 53: Tests for checkout, stock locking and IDOR protection
+- [ ] Day 54: Final review: fix bugs, tidy code and comments, update README with screenshots section and how to test
