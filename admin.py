@@ -3,6 +3,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from db import execute, query
 from security import admin_required
+from uploads import delete_product_image, save_product_image
 from validators import validate_product
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -34,6 +35,14 @@ def products():
     return render_template("admin/products.html", products=rows)
 
 
+def handle_image_upload():
+    """Check the optional image field. Returns (error, filename); both None when no file was chosen."""
+    file = request.files.get("image")
+    if file is None or file.filename == "":
+        return None, None
+    return save_product_image(file)
+
+
 @bp.route("/products/new", methods=["GET", "POST"])
 @admin_required
 def product_create():
@@ -41,13 +50,18 @@ def product_create():
     if request.method == "POST":
         errors, product = validate_product(request.form.get("name"), request.form.get("description"),
                                            request.form.get("price"), request.form.get("stock"))
+        image_error, image_filename = (None, None) if errors else handle_image_upload()
+        if image_error:
+            errors.append(image_error)
         if errors:
             for e in errors:
                 flash(e, "danger")
             product = request.form
         else:
-            execute("INSERT INTO products (name, description, price, stock) VALUES (%s, %s, %s, %s)",
-                    (product["name"], product["description"], product["price"], product["stock"]))
+            execute("""INSERT INTO products (name, description, price, stock, image_filename)
+                       VALUES (%s, %s, %s, %s, %s)""",
+                    (product["name"], product["description"], product["price"], product["stock"],
+                     image_filename))
             flash(f"Product '{product['name']}' added.", "success")
             return redirect(url_for("admin.products"))
     return render_template("admin/product_form.html", product=product, editing=False)
@@ -62,13 +76,22 @@ def product_edit(product_id):
     if request.method == "POST":
         errors, cleaned = validate_product(request.form.get("name"), request.form.get("description"),
                                            request.form.get("price"), request.form.get("stock"))
+        image_error, new_image = (None, None) if errors else handle_image_upload()
+        if image_error:
+            errors.append(image_error)
         if errors:
             for e in errors:
                 flash(e, "danger")
-            product = dict(request.form, id=product_id)
+            product = dict(request.form, id=product_id, image_filename=product["image_filename"])
         else:
-            execute("UPDATE products SET name = %s, description = %s, price = %s, stock = %s WHERE id = %s",
-                    (cleaned["name"], cleaned["description"], cleaned["price"], cleaned["stock"], product_id))
+            image_filename = product["image_filename"]
+            if new_image or request.form.get("remove_image") == "1":
+                delete_product_image(image_filename)    # old file is no longer needed
+                image_filename = new_image
+            execute("""UPDATE products SET name = %s, description = %s, price = %s, stock = %s,
+                       image_filename = %s WHERE id = %s""",
+                    (cleaned["name"], cleaned["description"], cleaned["price"], cleaned["stock"],
+                     image_filename, product_id))
             flash("Product updated.", "success")
             return redirect(url_for("admin.products"))
     return render_template("admin/product_form.html", product=product, editing=True)
@@ -77,7 +100,10 @@ def product_edit(product_id):
 @bp.route("/products/<int:product_id>/delete", methods=["POST"])
 @admin_required
 def product_delete(product_id):
+    product = query("SELECT image_filename FROM products WHERE id = %s", (product_id,), one=True)
     execute("DELETE FROM products WHERE id = %s", (product_id,))
+    if product:
+        delete_product_image(product["image_filename"])
     flash("Product deleted.", "info")
     return redirect(url_for("admin.products"))
 

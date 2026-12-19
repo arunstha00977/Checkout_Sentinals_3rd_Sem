@@ -13,6 +13,9 @@
 <section class="product-grid">
     {% for p in products %}
     <article class="card">
+        <a href="{{ url_for('shop.product_detail', product_id=p.id) }}" tabindex="-1">
+            <img class="product-image" src="{{ product_image_url(p) }}" alt="{{ p.name }}" width="400" height="300" loading="lazy">
+        </a>
         <h2><a href="{{ url_for('shop.product_detail', product_id=p.id) }}">{{ p.name }}</a></h2>
         <p>{{ p.description }}</p>
         <div class="price">NPR {{ "{:,.2f}".format(p.price) }}</div>
