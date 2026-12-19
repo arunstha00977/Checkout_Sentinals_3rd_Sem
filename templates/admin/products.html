@@ -8,11 +8,12 @@
 {% include "admin/_nav.html" %}
 <div class="table-wrap">
 <table>
-    <thead><tr><th>ID</th><th>Name</th><th>Price (NPR)</th><th>Stock</th><th>Actions</th></tr></thead>
+    <thead><tr><th>ID</th><th>Image</th><th>Name</th><th>Price (NPR)</th><th>Stock</th><th>Actions</th></tr></thead>
     <tbody>
     {% for p in products %}
         <tr>
             <td>{{ p.id }}</td>
+            <td><img class="thumb" src="{{ product_image_url(p) }}" alt="" width="48" height="36"></td>
             <td>{{ p.name }}</td>
             <td>{{ "{:,.2f}".format(p.price) }}</td>
             <td>{{ p.stock }}</td>
@@ -26,7 +27,7 @@
             </td>
         </tr>
     {% else %}
-        <tr><td colspan="5">No products yet.</td></tr>
+        <tr><td colspan="6">No products yet.</td></tr>
     {% endfor %}
     </tbody>
 </table>

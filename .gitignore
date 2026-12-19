@@ -14,3 +14,7 @@ instance/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Uploaded product images (created at runtime)
+static/uploads/products/*
+!static/uploads/products/.gitkeep

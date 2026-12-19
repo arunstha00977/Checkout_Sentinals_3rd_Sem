@@ -23,6 +23,10 @@ class Config:
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"  # set 1 when using HTTPS
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
 
+    # Product image uploads
+    MAX_IMAGE_BYTES = 2 * 1024 * 1024     # 2 MB per image
+    MAX_CONTENT_LENGTH = 3 * 1024 * 1024  # Flask rejects any request body bigger than this (error 413)
+
     # CSRF tokens (Flask-WTF)
     WTF_CSRF_TIME_LIMIT = 3600
 

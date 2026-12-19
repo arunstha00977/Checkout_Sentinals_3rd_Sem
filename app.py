@@ -1,5 +1,5 @@
 """Checkout Sentinels - a secure online shop with a built-in security monitor."""
-from flask import Flask, render_template
+from flask import Flask, render_template, url_for
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import db
@@ -37,6 +37,13 @@ def create_app():
         )
         return response
 
+    @app.template_global()
+    def product_image_url(product):
+        """URL of a product's image, or the placeholder when it has none."""
+        if product.get("image_filename"):
+            return url_for("static", filename="uploads/products/" + product["image_filename"])
+        return url_for("static", filename="img/placeholder.svg")
+
     @app.route("/")
     def index():
         return render_template("index.html")
@@ -68,6 +75,10 @@ def register_error_handlers(app):
     @app.errorhandler(405)
     def method_not_allowed(e):
         return page(405, "Not allowed", "That action is not allowed here.")
+
+    @app.errorhandler(413)
+    def too_large(e):
+        return page(413, "File too large", "That upload is too big. Images must be 2 MB or smaller.")
 
     @app.errorhandler(500)
     def server_error(e):

@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS products (
     description TEXT,
     price       DECIMAL(10,2) NOT NULL CHECK (price >= 0),
     stock       INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
+    image_filename VARCHAR(64) NULL,          -- random name of the uploaded image (NULL = placeholder)
     created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

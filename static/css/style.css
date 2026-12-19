@@ -164,6 +164,22 @@ a:focus-visible, button:focus-visible {
 .product-grid .card p { flex: 1; color: var(--muted); }
 .product-grid form { margin-top: var(--space-2); }
 
+/* Product images: same 4:3 box everywhere, photo is cropped to fill it */
+.product-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--light);
+    margin-bottom: var(--space-3);
+}
+.product-image-large { max-width: 480px; }
+.product-image.preview { max-width: 200px; }
+.thumb { width: 48px; height: 36px; object-fit: cover; border-radius: var(--radius-sm); display: block; }
+.checkbox-row label { flex-direction: row; display: flex; align-items: center; gap: var(--space-2); font-weight: 500; }
+
 .price { font-size: var(--text-lg); font-weight: 700; color: var(--accent-dark); margin: var(--space-2) 0; }
 .stock { font-size: var(--text-sm); color: var(--muted); }
 
