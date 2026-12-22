@@ -92,6 +92,18 @@ Open http://127.0.0.1:5000. Register a normal account to shop, and log in as the
 - Place an order over NPR 50,000 (for example 7 encrypted USB drives at the sale price): it is flagged for review.
 - Log in as a customer and open `/admin`: you get "Access denied" and a LOW alert is logged.
 
+### Run the tests
+The tests use **pytest** and their own database, `checkout_sentinels_test`, which is deleted and built
+again from `schema.sql` before every test. Your real `checkout_sentinels` data is never touched.
+The tests log in to MySQL with the same `DB_USER` and `DB_PASSWORD` from your `.env`.
+
+```bash
+python -m pytest            # run every test
+python -m pytest -v         # show each test name
+```
+
+To use a different name for the test database, set `TEST_DB_NAME` in `.env`.
+
 ## Project structure
 
 ```
@@ -109,6 +121,7 @@ admin.py          Admin panel: products, sales, orders, users, alerts
 uploads.py        Safe product image uploads (type, size and random file name checks)
 schema.sql        Database tables and sample products
 migrations/       SQL changes for databases created with an older schema.sql
+tests/            pytest tests; conftest.py builds the test database and the test client
 templates/        Jinja2 HTML templates
 static/css/       Responsive stylesheet: design tokens (colours, spacing scale), layout grid, buttons
 static/fonts/     Self-hosted Archivo web font (SIL OFL licence), so the CSP stays self-only

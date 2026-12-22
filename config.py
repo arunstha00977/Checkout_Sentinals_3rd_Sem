@@ -36,3 +36,11 @@ class Config:
     LARGE_ORDER_AMOUNT = 50000            # NPR; orders above this are flagged
     MAX_ORDERS_PER_WINDOW = 3             # more orders than this...
     ORDER_WINDOW_MINUTES = 10             # ...within this many minutes are flagged
+
+
+class TestConfig(Config):
+    """Settings used by pytest. Tests run against their own database so real data is never touched."""
+    TESTING = True
+    SECRET_KEY = "test-secret-key"
+    DB_NAME = os.environ.get("TEST_DB_NAME", "checkout_sentinels_test")
+    WTF_CSRF_ENABLED = False              # tests post forms directly; one test switches it back on

@@ -12,9 +12,10 @@ from security import load_logged_in_user
 csrf = CSRFProtect()
 
 
-def create_app():
+def create_app(config_class=Config):
+    """Build the Flask app. Tests pass TestConfig so they use a separate database."""
     app = Flask(__name__)
-    app.config.from_object(Config)
+    app.config.from_object(config_class)
 
     csrf.init_app(app)   # every POST form must carry a valid CSRF token
     db.init_app(app)
