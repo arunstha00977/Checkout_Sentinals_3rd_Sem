@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Sales{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <h1>Sales</h1>
+    <a class="btn" href="{{ url_for('admin.sale_form') }}">Add sale</a>
+</div>
+<p class="hint">The running sale takes over the homepage and switches on every product's sale price. If two overlap, the one that ends first is shown.</p>
+<div class="table-wrap">
+<table>
+    <thead><tr><th>Name</th><th>Starts</th><th>Ends</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for s in sales %}
+        <tr>
+            <td>{{ s.title }}</td>
+            <td>{{ s.starts_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td>{{ s.ends_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td><span class="tag tag-{{ s.state }}">{{ s.state }}</span></td>
+            <td><div class="actions">
+                <a class="btn btn-small btn-outline" href="{{ url_for('admin.sale_form', sale_id=s.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('admin.sale_delete', sale_id=s.id) }}" data-confirm="Delete {{ s.title }}?">
+                    {{ csrf() }}
+                    <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                </form>
+            </div></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5">No sales yet. Add one to show a countdown on the homepage.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

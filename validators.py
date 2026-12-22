@@ -4,6 +4,7 @@ The browser checks forms too (HTML attributes and JavaScript), but an attacker c
 the browser, so every value is checked again here before it reaches the database.
 """
 import re
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,30}$")
@@ -40,7 +41,7 @@ def validate_registration(username, email, password, confirm):
     return errors
 
 
-def validate_product(name, description, price, stock):
+def validate_product(name, description, price, stock, sale_price=""):
     """Return (errors, cleaned_values)."""
     errors = []
     name = (name or "").strip()
@@ -57,6 +58,15 @@ def validate_product(name, description, price, stock):
     except (InvalidOperation, TypeError, ValueError):
         errors.append("Price must be a number between 0 and 10,000,000.")
         price = None
+    sale_price = (sale_price or "").strip() or None      # empty means "not in the sale"
+    if sale_price is not None:
+        try:
+            sale_price = Decimal(sale_price).quantize(Decimal("0.01"))
+            if sale_price <= 0 or (price is not None and sale_price >= price):
+                raise InvalidOperation
+        except InvalidOperation:
+            errors.append("Sale price must be above 0 and lower than the normal price.")
+            sale_price = None
     try:
         stock = int(stock)
         if stock < 0 or stock > 100000:
@@ -64,7 +74,26 @@ def validate_product(name, description, price, stock):
     except (TypeError, ValueError):
         errors.append("Stock must be a whole number between 0 and 100,000.")
         stock = None
-    return errors, {"name": name, "description": description, "price": price, "stock": stock}
+    return errors, {"name": name, "description": description, "price": price,
+                    "sale_price": sale_price, "stock": stock}
+
+
+def validate_sale(title, tagline, starts_at, ends_at):
+    """Return (errors, cleaned_values). The dates come from <input type="datetime-local">."""
+    errors = []
+    title, tagline = (title or "").strip(), (tagline or "").strip()
+    if not 3 <= len(title) <= 60:
+        errors.append("Sale name must be 3-60 characters.")
+    if len(tagline) > 160:
+        errors.append("Short description must be 160 characters or less.")
+    try:
+        starts_at = datetime.strptime(starts_at or "", "%Y-%m-%dT%H:%M")
+        ends_at = datetime.strptime(ends_at or "", "%Y-%m-%dT%H:%M")
+        if ends_at <= starts_at:
+            errors.append("The sale must end after it starts.")
+    except ValueError:
+        errors.append("Choose a start and an end date.")
+    return errors, {"title": title, "tagline": tagline, "starts_at": starts_at, "ends_at": ends_at}
 
 
 def validate_checkout(full_name, phone, address, payment_method):

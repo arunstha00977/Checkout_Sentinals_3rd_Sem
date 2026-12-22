@@ -22,9 +22,21 @@ CREATE TABLE IF NOT EXISTS products (
     name        VARCHAR(100)  NOT NULL,
     description TEXT,
     price       DECIMAL(10,2) NOT NULL CHECK (price >= 0),
+    sale_price  DECIMAL(10,2) NULL,           -- only charged while a sale is running
     stock       INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
     image_filename VARCHAR(64) NULL,          -- random name of the uploaded image (NULL = placeholder)
     created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Sale events shown on the homepage. Sale prices apply between starts_at and ends_at
+CREATE TABLE IF NOT EXISTS sales (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    title      VARCHAR(60)  NOT NULL,
+    tagline    VARCHAR(160) NOT NULL DEFAULT '',
+    starts_at  DATETIME NOT NULL,
+    ends_at    DATETIME NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CHECK (ends_at > starts_at)
 );
 
 -- Orders placed at checkout
@@ -78,10 +90,15 @@ CREATE TABLE IF NOT EXISTS security_alerts (
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL
 );
 
--- A few sample products
-INSERT INTO products (name, description, price, stock) VALUES
-('USB Security Key', 'Hardware key for two-factor authentication.', 4500.00, 25),
-('Privacy Screen Filter', 'Stops people next to you reading your laptop screen.', 2200.00, 40),
-('Webcam Cover (3 pack)', 'Slide covers for laptop and phone cameras.', 350.00, 200),
-('Encrypted USB Drive 32GB', 'AES-256 hardware-encrypted flash drive with keypad.', 9800.00, 10),
-('Faraday Phone Pouch', 'Blocks signals to your phone and car key.', 1500.00, 60);
+-- A few sample products (their pictures are in static/img/products/sample)
+INSERT INTO products (name, description, price, sale_price, stock, image_filename) VALUES
+('USB Security Key', 'Hardware key for two-factor authentication.', 4500.00, 3600.00, 25, 'sample/usb-security-key.webp'),
+('Privacy Screen Filter', 'Stops people next to you reading your laptop screen.', 2200.00, 1650.00, 40, 'sample/privacy-screen-filter.webp'),
+('Webcam Cover (3 pack)', 'Slide covers for laptop and phone cameras.', 350.00, 245.00, 200, 'sample/webcam-cover.webp'),
+('Encrypted USB Drive 32GB', 'AES-256 hardware-encrypted flash drive with keypad.', 9800.00, 7350.00, 10, 'sample/encrypted-usb-drive.webp'),
+('Faraday Phone Pouch', 'Blocks signals to your phone and car key.', 1500.00, 900.00, 60, 'sample/faraday-phone-pouch.webp');
+
+-- A sample sale that runs for 10 days from today
+INSERT INTO sales (title, tagline, starts_at, ends_at) VALUES
+('Year-End Sale', 'Security keys, locked drives and privacy gear at sale prices until the timer runs out.',
+ NOW(), NOW() + INTERVAL 10 DAY);

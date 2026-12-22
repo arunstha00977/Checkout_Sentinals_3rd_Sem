@@ -4,7 +4,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from db import execute, query
 from security import admin_required
 from uploads import delete_product_image, save_product_image
-from validators import validate_product
+from validators import validate_product, validate_sale
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -46,10 +46,11 @@ def handle_image_upload():
 @bp.route("/products/new", methods=["GET", "POST"])
 @admin_required
 def product_create():
-    product = {"name": "", "description": "", "price": "", "stock": ""}
+    product = {"name": "", "description": "", "price": "", "sale_price": "", "stock": ""}
     if request.method == "POST":
         errors, product = validate_product(request.form.get("name"), request.form.get("description"),
-                                           request.form.get("price"), request.form.get("stock"))
+                                           request.form.get("price"), request.form.get("stock"),
+                                           request.form.get("sale_price"))
         image_error, image_filename = (None, None) if errors else handle_image_upload()
         if image_error:
             errors.append(image_error)
@@ -58,10 +59,10 @@ def product_create():
                 flash(e, "danger")
             product = request.form
         else:
-            execute("""INSERT INTO products (name, description, price, stock, image_filename)
-                       VALUES (%s, %s, %s, %s, %s)""",
-                    (product["name"], product["description"], product["price"], product["stock"],
-                     image_filename))
+            execute("""INSERT INTO products (name, description, price, sale_price, stock, image_filename)
+                       VALUES (%s, %s, %s, %s, %s, %s)""",
+                    (product["name"], product["description"], product["price"], product["sale_price"],
+                     product["stock"], image_filename))
             flash(f"Product '{product['name']}' added.", "success")
             return redirect(url_for("admin.products"))
     return render_template("admin/product_form.html", product=product, editing=False)
@@ -75,7 +76,8 @@ def product_edit(product_id):
         abort(404)
     if request.method == "POST":
         errors, cleaned = validate_product(request.form.get("name"), request.form.get("description"),
-                                           request.form.get("price"), request.form.get("stock"))
+                                           request.form.get("price"), request.form.get("stock"),
+                                           request.form.get("sale_price"))
         image_error, new_image = (None, None) if errors else handle_image_upload()
         if image_error:
             errors.append(image_error)
@@ -88,10 +90,10 @@ def product_edit(product_id):
             if new_image or request.form.get("remove_image") == "1":
                 delete_product_image(image_filename)    # old file is no longer needed
                 image_filename = new_image
-            execute("""UPDATE products SET name = %s, description = %s, price = %s, stock = %s,
-                       image_filename = %s WHERE id = %s""",
-                    (cleaned["name"], cleaned["description"], cleaned["price"], cleaned["stock"],
-                     image_filename, product_id))
+            execute("""UPDATE products SET name = %s, description = %s, price = %s, sale_price = %s,
+                       stock = %s, image_filename = %s WHERE id = %s""",
+                    (cleaned["name"], cleaned["description"], cleaned["price"], cleaned["sale_price"],
+                     cleaned["stock"], image_filename, product_id))
             flash("Product updated.", "success")
             return redirect(url_for("admin.products"))
     return render_template("admin/product_form.html", product=product, editing=True)
@@ -106,6 +108,54 @@ def product_delete(product_id):
         delete_product_image(product["image_filename"])
     flash("Product deleted.", "info")
     return redirect(url_for("admin.products"))
+
+
+# ---------- Sales CRUD ----------
+
+@bp.route("/sales")
+@admin_required
+def sales():
+    rows = query("""SELECT *, CASE WHEN NOW() < starts_at THEN 'scheduled'
+                                   WHEN NOW() < ends_at THEN 'running'
+                                   ELSE 'ended' END AS state
+                    FROM sales ORDER BY ends_at DESC""")
+    return render_template("admin/sales.html", sales=rows)
+
+
+@bp.route("/sales/new", methods=["GET", "POST"])
+@bp.route("/sales/<int:sale_id>/edit", methods=["GET", "POST"])
+@admin_required
+def sale_form(sale_id=None):
+    sale = {"title": "", "tagline": "", "starts_at": "", "ends_at": ""}
+    if sale_id is not None:
+        sale = query("SELECT * FROM sales WHERE id = %s", (sale_id,), one=True)
+        if sale is None:
+            abort(404)
+    if request.method == "POST":
+        errors, cleaned = validate_sale(request.form.get("title"), request.form.get("tagline"),
+                                        request.form.get("starts_at"), request.form.get("ends_at"))
+        if errors:
+            for e in errors:
+                flash(e, "danger")
+            sale = request.form
+        else:
+            values = (cleaned["title"], cleaned["tagline"], cleaned["starts_at"], cleaned["ends_at"])
+            if sale_id is None:
+                execute("INSERT INTO sales (title, tagline, starts_at, ends_at) VALUES (%s, %s, %s, %s)", values)
+            else:
+                execute("""UPDATE sales SET title = %s, tagline = %s, starts_at = %s, ends_at = %s
+                           WHERE id = %s""", values + (sale_id,))
+            flash(f"Sale '{cleaned['title']}' saved.", "success")
+            return redirect(url_for("admin.sales"))
+    return render_template("admin/sale_form.html", sale=sale, editing=sale_id is not None)
+
+
+@bp.route("/sales/<int:sale_id>/delete", methods=["POST"])
+@admin_required
+def sale_delete(sale_id):
+    execute("DELETE FROM sales WHERE id = %s", (sale_id,))
+    flash("Sale deleted.", "info")
+    return redirect(url_for("admin.sales"))
 
 
 # ---------- Security alerts CRUD ----------
