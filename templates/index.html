@@ -1,47 +1,85 @@
 {% extends "base.html" %}
+{% from "_macros.html" import product_card, countdown %}
 {% block title %}Home{% endblock %}
-{% block content %}
+{% block page %}
+{% set sale = current_sale() if deals else none %}
 <section class="hero">
-    <h1>Shop safely. We guard every checkout.</h1>
-    <p>Privacy and security gear for your laptop, phone and keys, from a shop that watches
-       every login and order for signs of trouble.</p>
-    <p><a class="btn" href="{{ url_for('shop.products') }}">Start shopping</a></p>
+    <div class="wrap hero-row">
+        <div class="hero-text">
+            {% if sale %}
+            <h1>{% for word in sale.title.split() %}<span class="word">{{ word }}</span> {% endfor %}</h1>
+            <p class="hero-lead">{{ sale.tagline }}</p>
+            {{ countdown(sale) }}
+            <a class="btn btn-invert btn-large" href="{{ url_for('shop.products', sale=1) }}">Shop the sale</a>
+            {% else %}
+            <h1>Lock up your logins</h1>
+            <p class="hero-lead">Security keys, encrypted drives and privacy gear for your laptop, phone and keys.</p>
+            <a class="btn btn-invert btn-large" href="{{ url_for('shop.products') }}">Shop all products</a>
+            {% endif %}
+        </div>
+        <div class="hero-art">
+            {% if sale %}
+            <p class="hero-off"><span class="hero-off-small">Up to</span> {{ deals[0].percent_off }}%</p>
+            {% endif %}
+            <img src="{{ url_for('static', filename='img/hero.webp') }}" width="1610" height="1400"
+                 alt="A phone in a signal-blocking pouch, a USB drive with a keypad and a security key on a key ring">
+        </div>
+    </div>
 </section>
 
 {% if featured %}
-<section class="home-section" aria-labelledby="featured-heading">
-    <h2 id="featured-heading">Featured products</h2>
-    <p class="section-intro">Popular picks that are in stock right now.</p>
-    <div class="product-grid">
-        {% for p in featured %}
-        <article class="card">
-            <a href="{{ url_for('shop.product_detail', product_id=p.id) }}" tabindex="-1">
-                <img class="product-image" src="{{ product_image_url(p) }}" alt="{{ p.name }}" width="400" height="300">
-            </a>
-            <h3><a href="{{ url_for('shop.product_detail', product_id=p.id) }}">{{ p.name }}</a></h3>
-            <div class="price">NPR {{ "{:,.2f}".format(p.price) }}</div>
-        </article>
-        {% endfor %}
+<section class="wrap section" aria-labelledby="featured-heading">
+    <div class="section-head">
+        <h2 id="featured-heading">{{ "Biggest price drops" if sale else "Popular right now" }}</h2>
+        <a href="{{ url_for('shop.products') }}">See all products</a>
+    </div>
+    <div class="deal-grid">
+        {% for p in featured %}{{ product_card(p) }}{% endfor %}
     </div>
 </section>
 {% endif %}
 
-<section class="home-section" aria-labelledby="safety-heading">
-    <h2 id="safety-heading">How we keep you safe</h2>
-    <p class="section-intro">Security is built into every step, from signing up to placing an order.</p>
-    <div class="features">
-        <article class="card">
-            <h3>Your password stays secret</h3>
-            <p>We store only a scrambled (hashed) version, so nobody here can read it.</p>
-        </article>
-        <article class="card">
-            <h3>Password guessing is stopped</h3>
-            <p>After too many wrong passwords, logins to that account are paused for a while.</p>
-        </article>
-        <article class="card">
-            <h3>Unusual orders are checked</h3>
-            <p>Very large or rapid orders are held until a person has reviewed them.</p>
-        </article>
+<section class="safety" aria-labelledby="safety-heading">
+    <div class="wrap safety-row">
+        <h2 id="safety-heading">We guard the checkout too</h2>
+        <dl class="facts">
+            <div>
+                <dt>{{ config.MAX_FAILED_LOGINS }}</dt>
+                <dd>wrong passwords and logins to that account pause for {{ config.LOGIN_WINDOW_MINUTES }} minutes.</dd>
+            </div>
+            <div>
+                <dt>{{ "{:,}".format(config.LARGE_ORDER_AMOUNT) }}</dt>
+                <dd>rupees. Any order above this waits until a person has checked it.</dd>
+            </div>
+            <div>
+                <dt>0</dt>
+                <dd>card numbers stored. We never ask for one, and your password is saved only as a hash.</dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section class="wrap section faq" aria-labelledby="faq-heading">
+    <h2 id="faq-heading">Before you order</h2>
+    <div>
+        {% if sale %}
+        <details open>
+            <summary>When does the {{ sale.title }} end?</summary>
+            <p>On {{ sale.ends_at.day }} {{ sale.ends_at.strftime("%B %Y at %H:%M") }}. You pay the sale price if you place the order before then. Items left in the cart go back to the normal price afterwards.</p>
+        </details>
+        {% endif %}
+        <details>
+            <summary>How can I pay?</summary>
+            <p>Cash on delivery. eSewa and Khalti are listed at checkout as demo options.</p>
+        </details>
+        <details>
+            <summary>Can I cancel an order?</summary>
+            <p>Yes, until it ships. Open it from My orders and choose Cancel order.</p>
+        </details>
+        <details>
+            <summary>Why is my order marked as flagged?</summary>
+            <p>Very large orders, or several orders placed within a few minutes, are held for a quick check. The status changes once someone has reviewed it.</p>
+        </details>
     </div>
 </section>
 {% endblock %}

@@ -1,33 +1,34 @@
-{% extends "base.html" %}
+{% extends "admin/base.html" %}
+{% from "_macros.html" import csrf %}
 {% block title %}Manage products{% endblock %}
 {% block content %}
 <div class="toolbar">
     <h1>Products</h1>
-    <a class="btn" href="{{ url_for('admin.product_create') }}">+ Add product</a>
+    <a class="btn" href="{{ url_for('admin.product_create') }}">Add product</a>
 </div>
-{% include "admin/_nav.html" %}
 <div class="table-wrap">
 <table>
-    <thead><tr><th>ID</th><th>Image</th><th>Name</th><th>Price (NPR)</th><th>Stock</th><th>Actions</th></tr></thead>
+    <thead><tr><th>ID</th><th>Image</th><th>Name</th><th class="num">Price (NPR)</th><th class="num">Sale price</th><th class="num">Stock</th><th>Actions</th></tr></thead>
     <tbody>
     {% for p in products %}
         <tr>
             <td>{{ p.id }}</td>
-            <td><img class="thumb" src="{{ product_image_url(p) }}" alt="" width="48" height="36"></td>
+            <td><img class="thumb" src="{{ product_image_url(p) }}" alt="" width="48" height="48"></td>
             <td>{{ p.name }}</td>
-            <td>{{ "{:,.2f}".format(p.price) }}</td>
-            <td>{{ p.stock }}</td>
-            <td class="actions">
-                <a class="btn btn-small" href="{{ url_for('admin.product_edit', product_id=p.id) }}">Edit</a>
-                <form class="inline-form" method="post" action="{{ url_for('admin.product_delete', product_id=p.id) }}"
+            <td class="num">{{ "{:,.2f}".format(p.price) }}</td>
+            <td class="num">{{ "{:,.2f}".format(p.sale_price) if p.sale_price is not none else "-" }}</td>
+            <td class="num">{{ p.stock }}</td>
+            <td><div class="actions">
+                <a class="btn btn-small btn-outline" href="{{ url_for('admin.product_edit', product_id=p.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('admin.product_delete', product_id=p.id) }}"
                       data-confirm="Delete {{ p.name }}?">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {{ csrf() }}
                     <button class="btn btn-small btn-danger" type="submit">Delete</button>
                 </form>
-            </td>
+            </div></td>
         </tr>
     {% else %}
-        <tr><td colspan="6">No products yet.</td></tr>
+        <tr><td colspan="7">No products yet.</td></tr>
     {% endfor %}
     </tbody>
 </table>

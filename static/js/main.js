@@ -13,6 +13,7 @@ const rules = {
     address: (v) => (v.length >= 10 && v.length <= 255) || "Address must be 10-255 characters.",
     name: (v) => (v.length >= 2 && v.length <= 100) || "Name must be 2-100 characters.",
     price: (v) => (v !== "" && Number(v) >= 0) || "Price must be 0 or more.",
+    sale_price: (v, form) => v === "" || (Number(v) > 0 && Number(v) < Number(form.price.value)) || "Must be above 0 and lower than the normal price.",
     stock: (v) => (Number.isInteger(Number(v)) && v !== "" && Number(v) >= 0) || "Stock must be a whole number, 0 or more.",
 };
 
@@ -21,7 +22,7 @@ const formFields = {
     register: ["username", "email", "password", "confirm"],
     login: [],
     checkout: ["full_name", "phone", "address"],
-    product: ["name", "price", "stock"],
+    product: ["name", "price", "sale_price", "stock"],
 };
 
 function passwordProblems(pw) {
@@ -98,3 +99,46 @@ document.querySelectorAll("form[data-confirm]").forEach((form) => {
 setTimeout(() => {
     document.querySelectorAll(".flash-success, .flash-info").forEach((el) => el.remove());
 }, 5000);
+
+// ----- Menu button on small screens -----
+const menuToggle = document.querySelector(".menu-toggle");
+const siteMenu = document.getElementById("site-menu");
+if (menuToggle && siteMenu) {
+    document.body.classList.add("js-menu");
+    menuToggle.hidden = false;
+    const setMenu = (open) => {
+        siteMenu.classList.toggle("is-open", open);
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.textContent = open ? "Close" : "Menu";
+    };
+    menuToggle.addEventListener("click", () => setMenu(!siteMenu.classList.contains("is-open")));
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && siteMenu.classList.contains("is-open")) {
+            setMenu(false);
+            menuToggle.focus();
+        }
+    });
+}
+
+// ----- Sale countdown -----
+// The server sends the seconds left, so a wrong clock on the visitor's computer does not matter.
+// This is only a display: the server decides when sale prices stop.
+const countdown = document.querySelector(".countdown");
+if (countdown) {
+    const endsAt = Date.now() + Number(countdown.dataset.secondsLeft) * 1000;
+    const show = (part, value) => {
+        countdown.querySelector(`[data-part="${part}"]`).textContent = String(value).padStart(2, "0");
+    };
+    const tick = () => {
+        const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+        show("days", Math.floor(left / 86400));
+        show("hours", Math.floor(left / 3600) % 24);
+        show("minutes", Math.floor(left / 60) % 60);
+        show("seconds", left % 60);
+        if (left === 0) {
+            clearInterval(timer);
+            setTimeout(() => location.reload(), 1500);   // load the page again with normal prices
+        }
+    };
+    const timer = setInterval(tick, 1000);
+}

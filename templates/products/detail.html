@@ -1,20 +1,38 @@
 {% extends "base.html" %}
+{% from "_macros.html" import csrf, price %}
 {% block title %}{{ product.name }}{% endblock %}
+{% block description %}{{ product.description or product.name }}{% endblock %}
 {% block content %}
-<article class="card form-card wide">
-    <img class="product-image product-image-large" src="{{ product_image_url(product) }}" alt="{{ product.name }}" width="400" height="300">
-    <h1>{{ product.name }}</h1>
-    <p>{{ product.description }}</p>
-    <div class="price">NPR {{ "{:,.2f}".format(product.price) }}</div>
-    <p class="stock">{{ product.stock }} in stock</p>
-    {% set p = product %}
-        {% if p.stock > 0 %}
-        <form class="actions" method="post" action="{{ url_for('orders.cart_add', product_id=p.id) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <input type="number" name="quantity" value="1" min="1" max="{{ [p.stock, 99]|min }}" class="qty" aria-label="Quantity">
-            <button class="btn" type="submit">Add to cart</button>
-        </form>
+<p class="breadcrumb"><a href="{{ url_for('shop.products') }}">All products</a></p>
+<article class="detail">
+    <figure class="product-photo">
+        <img src="{{ product_image_url(product) }}" alt="{{ product.name }}" width="1000" height="1000">
+        {% if product.percent_off %}<span class="off">{{ product.percent_off }}% off</span>{% endif %}
+    </figure>
+    <div class="detail-info">
+        <h1>{{ product.name }}</h1>
+        <p class="detail-text">{{ product.description or "" }}</p>
+        {{ price(product) }}
+        {% if product.old_price %}
+        <p class="hint">Sale price until {{ current_sale().ends_at.day }} {{ current_sale().ends_at.strftime("%B, %H:%M") }}.</p>
         {% endif %}
-    <p><a class="btn btn-small btn-outline" href="{{ url_for('shop.products') }}">&larr; Back to shop</a></p>
+        {% if product.stock > 0 %}
+        <form class="buy" method="post" action="{{ url_for('orders.cart_add', product_id=product.id) }}">
+            {{ csrf() }}
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input class="qty" type="number" id="quantity" name="quantity" value="1" min="1" max="{{ [product.stock, 99]|min }}">
+            </div>
+            <button class="btn btn-large" type="submit">Add to cart</button>
+        </form>
+        <p class="stock">{{ product.stock }} in stock</p>
+        {% else %}
+        <p class="stock">Sold out</p>
+        {% endif %}
+        <ul class="ticks">
+            <li>Pay with cash on delivery</li>
+            <li>Cancel any time before it ships</li>
+        </ul>
+    </div>
 </article>
 {% endblock %}

@@ -1,21 +1,22 @@
-{% extends "base.html" %}
+{% extends "admin/base.html" %}
+{% from "_macros.html" import csrf %}
 {% block title %}Order #{{ order.id }}{% endblock %}
 {% block content %}
-<section class="card form-card wide">
+<section class="form-card">
     <h1>Order #{{ order.id }} <span class="tag tag-{{ order.status }}">{{ order.status }}</span></h1>
     <p><strong>Customer:</strong> {{ order.username }} &middot; {{ order.full_name }}, {{ order.phone }}</p>
     <p><strong>Ship to:</strong> {{ order.shipping_address }}</p>
     <p><strong>Payment:</strong> {{ order.payment_method }} &middot; <strong>Placed:</strong> {{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</p>
-    <ul class="summary">
+    <ul class="lines">
         {% for i in items %}
-            <li>{{ i.quantity }} &times; {{ i.product_name }} @ NPR {{ "{:,.2f}".format(i.unit_price) }}</li>
+            <li><span>{{ i.quantity }} &times; {{ i.product_name }}, {{ i.unit_price|npr }} each</span> <span>{{ (i.unit_price * i.quantity)|npr }}</span></li>
         {% endfor %}
     </ul>
-    <p class="price">Total: NPR {{ "{:,.2f}".format(order.total) }}</p>
+    <p class="total"><span>Total</span> <strong>{{ order.total|npr }}</strong></p>
 
     {% if alerts %}
         <h2>Security alerts for this order</h2>
-        <ul class="summary">
+        <ul class="alert-list">
         {% for a in alerts %}
             <li><span class="tag tag-{{ a.severity }}">{{ a.severity }}</span>
                 <a href="{{ url_for('admin.alert_detail', alert_id=a.id) }}">{{ a.description }}</a> ({{ a.status }})</li>
@@ -24,8 +25,8 @@
     {% endif %}
 
     {% if order.status != "cancelled" %}
-    <form method="post" class="actions">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <form method="post" class="actions page-actions">
+        {{ csrf() }}
         <label for="status">Change status:</label>
         <select id="status" name="status">
             {% for s in statuses %}
@@ -35,6 +36,6 @@
         <button class="btn" type="submit">Save</button>
     </form>
     {% endif %}
-    <p><a class="btn btn-small btn-outline" href="{{ url_for('admin.orders') }}">&larr; All orders</a></p>
+    <p><a class="btn btn-small btn-outline" href="{{ url_for('admin.orders') }}">All orders</a></p>
 </section>
 {% endblock %}

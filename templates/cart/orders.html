@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block title %}My orders{% endblock %}
 {% block content %}
-<h1>My orders</h1>
 {% if orders %}
+<h1>My orders</h1>
 <div class="table-wrap">
 <table>
-    <thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+    <thead><tr><th>Order</th><th>Date</th><th class="num">Total</th><th>Status</th></tr></thead>
     <tbody>
     {% for o in orders %}
         <tr>
             <td><a href="{{ url_for('orders.order_detail', order_id=o.id) }}">#{{ o.id }}</a></td>
-            <td>{{ o.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
-            <td>NPR {{ "{:,.2f}".format(o.total) }}</td>
+            <td>{{ o.created_at.strftime("%Y-%m-%d") }}</td>
+            <td class="num">{{ o.total|npr }}</td>
             <td><span class="tag tag-{{ o.status }}">{{ o.status }}</span></td>
         </tr>
     {% endfor %}
@@ -19,6 +19,9 @@
 </table>
 </div>
 {% else %}
-<p class="card empty-state">You have no orders yet.</p>
+<div class="empty-state">
+    <h1>You have no orders yet</h1>
+    <a class="btn" href="{{ url_for('shop.products') }}">See all products</a>
+</div>
 {% endif %}
 {% endblock %}

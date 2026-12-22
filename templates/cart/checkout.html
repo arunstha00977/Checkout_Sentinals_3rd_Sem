@@ -1,17 +1,13 @@
 {% extends "base.html" %}
+{% from "_macros.html" import csrf, checkout_steps %}
 {% block title %}Checkout{% endblock %}
 {% block content %}
-<section class="card form-card wide">
-    <h1>Checkout</h1>
-    <ul class="summary">
-        {% for item in items %}
-            <li>{{ item.quantity }} &times; {{ item.product.name }} &mdash; NPR {{ "{:,.2f}".format(item.subtotal) }}</li>
-        {% endfor %}
-    </ul>
-    <p class="price">Total: NPR {{ "{:,.2f}".format(total) }}</p>
-
+{{ checkout_steps(2) }}
+<h1>Delivery and payment</h1>
+<div class="split">
     <form method="post" novalidate data-validate="checkout">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ csrf() }}
+        <input type="hidden" name="shown_total" value="{{ total }}">
         <div class="form-group">
             <label for="full_name">Full name</label>
             <input type="text" id="full_name" name="full_name" value="{{ form.full_name }}" required maxlength="100" autocomplete="name">
@@ -23,18 +19,26 @@
         </div>
         <div class="form-group">
             <label for="address">Shipping address</label>
-            <textarea id="address" name="address" rows="3" required minlength="10" maxlength="255">{{ form.address }}</textarea>
+            <textarea id="address" name="address" rows="3" required minlength="10" maxlength="255" autocomplete="street-address">{{ form.address }}</textarea>
         </div>
-        <div class="form-group">
-            <label for="payment_method">Payment method</label>
-            <select id="payment_method" name="payment_method">
-                <option value="cod" {{ "selected" if form.payment_method == "cod" }}>Cash on delivery</option>
-                <option value="esewa" {{ "selected" if form.payment_method == "esewa" }}>eSewa (demo)</option>
-                <option value="khalti" {{ "selected" if form.payment_method == "khalti" }}>Khalti (demo)</option>
-            </select>
-            <span class="hint">We never ask for or store card numbers.</span>
-        </div>
-        <button class="btn" type="submit">Place order</button>
+        <fieldset class="choices">
+            <legend>Payment method</legend>
+            {% for value, label in (("cod", "Cash on delivery"), ("esewa", "eSewa (demo)"), ("khalti", "Khalti (demo)")) %}
+            <label><input type="radio" name="payment_method" value="{{ value }}" {{ "checked" if form.payment_method == value }}> {{ label }}</label>
+            {% endfor %}
+        </fieldset>
+        <p class="hint">We never ask for or store card numbers.</p>
+        <button class="btn btn-large" type="submit">Place order</button>
     </form>
-</section>
+    <aside class="panel" aria-label="Your order">
+        <h2>Your order</h2>
+        <ul class="lines">
+            {% for item in items %}
+            <li><span>{{ item.quantity }} &times; {{ item.product.name }}</span> <span>{{ item.subtotal|npr }}</span></li>
+            {% endfor %}
+        </ul>
+        <p class="total"><span>Total</span> <strong>{{ total|npr }}</strong></p>
+        <p><a href="{{ url_for('orders.cart') }}">Change cart</a></p>
+    </aside>
+</div>
 {% endblock %}
