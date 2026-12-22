@@ -9,11 +9,12 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [x] Day 3: Product images with safe upload checks (type, size, random filenames) and a placeholder image
 - [x] Day 4: New homepage: featured products row, "how we keep you safe" section, one clear call to action
 - [x] Day 5: Plain-language pass: friendly wording for every message, rename admin "Sentinel alerts" to "Security alerts"
-- [ ] Day 6: Checkout progress steps (Cart, Details, Done) as an ordered list (<ol>) and an order confirmation page
+- [x] Day 6: Checkout progress steps (Cart, Details, Done) as an ordered list (<ol>) and an order confirmation page
 - [ ] Day 7: Live password rules checklist on register (tick each rule as it is met)
-- [ ] Day 8: Mobile navigation menu toggle
+- [x] Day 8: Mobile navigation menu toggle
 - [ ] Day 9: Footer with About, Privacy, Security and Contact pages (semantic HTML)
 - [ ] Day 10: Accessibility pass: skip link, focus styles, aria labels, colour contrast
+- [x] Extra (22 Dec): full redesign, new product pictures, and sale events with a countdown, sale prices and admin CRUD
 
 ## Testing
 - [ ] Day 11: Set up pytest with a separate test database and a test client fixture
@@ -56,7 +57,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [ ] Day 42: Export security alerts to CSV (admin only)
 
 ## Course coverage (topics from the campus notes not yet shown)
-- [ ] Day 43: Common meta tags (description, theme-color, favicon) in base.html and cache-busting ?v= on CSS/JS links
+- [x] Day 43: Common meta tags (description, theme-color, favicon) in base.html and cache-busting ?v= on CSS/JS links
 - [ ] Day 44: Cart and order tables with <caption> and a <tfoot> totals row, plus mobile-first media queries so tables stay readable on phones
 - [ ] Day 45: Delivery option radio buttons at checkout (standard or express), checked server-side and priced on the server
 - [ ] Day 46: Product page uses <figure>/<figcaption> for the image and an <aside> with related products
