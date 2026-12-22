@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
-  <rect width="400" height="300" fill="#f1f5f9"/>
-  <path d="M200 90 l50 20 v40 c0 35 -22 58 -50 70 c-28 -12 -50 -35 -50 -70 v-40 z"
-        fill="none" stroke="#cbd5e1" stroke-width="8" stroke-linejoin="round"/>
-  <path d="M180 150 l15 15 l28 -30" fill="none" stroke="#cbd5e1" stroke-width="8"
-        stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="200" y="260" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#94a3b8">No image yet</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#efefec"/>
+  <path d="M200 130a36 36 0 0 0-18 67l-11 53h58l-11-53a36 36 0 0 0-18-67z" fill="#d3d3ce"/>
+  <text x="200" y="300" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#6b6b66">Photo coming soon</text>
 </svg>
