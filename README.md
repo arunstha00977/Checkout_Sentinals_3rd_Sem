@@ -12,11 +12,12 @@ review in the admin panel.
 | Area | What it does |
 |------|--------------|
 | Accounts | Register, log in, log out. Passwords are hashed and must be strong. |
-| Shop | Product list with search and product photos (placeholder when none), product details, add to cart. |
+| Shop | Categories, sorting, search with suggestions, product photos (placeholder when none), related products, add to cart without reloading. |
 | Sale events | Homepage with a live countdown, discount labels and an "On sale" filter. Sale prices switch on and off with the sale dates. |
-| Cart and checkout | Progress steps, update quantities, remove items, checkout form with validation, stock checked inside a database transaction. |
+| Cart and checkout | Works before logging in (login is only needed to check out), progress steps, update quantities, remove items, checkout form with validation, stock checked inside a database transaction. |
 | My orders | Customers see only their own orders and can cancel pending ones. |
-| Admin panel | Dashboard, product CRUD, order review and status changes, user roles and locking, security alerts. |
+| Information pages | About, Privacy, Security, and a contact form that saves messages. |
+| Admin panel | Dashboard with a 7-day order chart, product, category and sale CRUD, contact inbox, order review and status changes, user roles and locking, security alerts. |
 | Sentinel | Blocks brute-force logins, flags very large orders and bursts of orders, logs attempts to open admin pages. |
 
 ## CRUD operations
@@ -24,6 +25,8 @@ review in the admin panel.
 | Table | Create | Read | Update | Delete |
 |-------|--------|------|--------|--------|
 | Products (admin) | Add product (with optional image) | Shop and admin list | Edit product, replace or remove image | Delete product (image file deleted too) |
+| Categories (admin) | Add category | Homepage, shop filter, admin list | Edit name or description | Delete category (products are kept) |
+| Contact messages | Contact page | Admin inbox | Mark as done or new | Delete message |
 | Sales (admin) | Add sale with start and end time | Homepage and admin list | Edit name, text or dates | Delete sale |
 | Security alerts (admin) | Sentinel raises them, or admin reports an incident | Alerts list and detail | Change status, severity, notes | Delete alert |
 | Orders | Checkout | My orders, admin orders | Admin changes status, customer cancels | Removed with the user |
@@ -49,6 +52,7 @@ review in the admin panel.
 | Overselling stock | Checkout locks product rows (`SELECT ... FOR UPDATE`) in a transaction | `orders.py` |
 | Open redirect | `next` after login must be a path on this site | `security.py` |
 | Fraud | Orders over NPR 50,000 or more than 3 orders in 10 minutes are flagged for review | `sentinel.py` |
+| Contact form spam | At most 5 messages an hour from one IP address | `pages.py` |
 | Malicious file upload | Images only: extension allow-list, real image bytes checked, 2 MB limit, saved under a random name | `uploads.py`, `config.py` |
 | Leaking secrets | Secret key and DB password come from `.env`, which is git-ignored | `config.py`, `.gitignore` |
 | Leaking error details | Custom error pages, debug mode off | `app.py` |
@@ -74,6 +78,7 @@ mysql -u root -p < schema.sql
 # Already have the database from an earlier version? Apply new changes instead:
 # mysql -u root -p < migrations/001_add_product_image.sql   (skip any file you have already run)
 # mysql -u root -p < migrations/002_add_sales.sql
+# mysql -u root -p < migrations/003_add_categories_and_messages.sql
 
 # 4. Settings: copy .env.example to .env and fill in your MySQL password and a secret key
 copy .env.example .env         # Windows  (cp on macOS / Linux)
@@ -103,16 +108,17 @@ sentinel.py       Security monitor: login and order checks, alerts
 validators.py     Server-side input validation
 auth.py           Register, login, logout
 shop.py           Product list and details
+pages.py          About, privacy, security and contact pages
 sale.py           Which sale is running, sale prices, countdown
 orders.py         Cart, checkout, my orders
-admin.py          Admin panel: products, sales, orders, users, alerts
+admin.py          Admin panel: products, categories, sales, orders, users, alerts, messages
 uploads.py        Safe product image uploads (type, size and random file name checks)
 schema.sql        Database tables and sample products
 migrations/       SQL changes for databases created with an older schema.sql
 templates/        Jinja2 HTML templates
 static/css/       Responsive stylesheet: design tokens (colours, spacing scale), layout grid, buttons
 static/fonts/     Self-hosted Archivo web font (SIL OFL licence), so the CSP stays self-only
-static/js/        Form validation, confirmations, mobile menu, sale countdown
+static/js/        Form validation, confirmations, mobile menu, sale countdown, cart with fetch, search suggestions
 static/img/       Homepage picture, sample product pictures, placeholder, icon
 static/uploads/   Uploaded product images (git-ignored)
 ```
