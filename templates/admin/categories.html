@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<h1>Categories</h1>
+<div class="table-wrap">
+<table>
+    <thead><tr><th>Name</th><th>Description</th><th class="num">Products</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for c in categories %}
+        <tr>
+            <td><a href="{{ url_for('shop.products', category=c.id) }}">{{ c.name }}</a></td>
+            <td>{{ c.description or "-" }}</td>
+            <td class="num">{{ c.products }}</td>
+            <td><div class="actions">
+                <a class="btn btn-small btn-outline" href="{{ url_for('admin.categories', category_id=c.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('admin.category_delete', category_id=c.id) }}" data-confirm="Delete the category {{ c.name }}? Its products stay in the shop.">
+                    {{ csrf() }}
+                    <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                </form>
+            </div></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="4">No categories yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+<section class="form-card">
+    <h2>{{ "Edit category" if editing else "Add category" }}</h2>
+    <form method="post" novalidate>
+        {{ csrf() }}
+        <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" value="{{ form.name }}" required minlength="2" maxlength="40">
+        </div>
+        <div class="form-group">
+            <label for="description">Short description</label>
+            <input type="text" id="description" name="description" value="{{ form.description }}" maxlength="120">
+            <span class="hint">Shown on the homepage. A category appears there once it has a product.</span>
+        </div>
+        <div class="actions">
+            <button class="btn" type="submit">Save</button>
+            {% if editing %}<a class="btn btn-outline" href="{{ url_for('admin.categories') }}">Cancel</a>{% endif %}
+        </div>
+    </form>
+</section>
+{% endblock %}

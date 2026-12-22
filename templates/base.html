@@ -21,18 +21,19 @@
                 <span>Checkout Sentinels</span>
             </a>
 
-            <a class="cart-link" href="{{ url_for('orders.cart') }}">Cart <span class="count">{{ cart_count }}</span></a>
+            <a class="cart-link" href="{{ url_for('orders.cart') }}">Cart <span class="count" id="cart-count">{{ cart_count }}</span></a>
             <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" hidden>Menu</button>
 
             <nav class="site-menu" id="site-menu" aria-label="Main">
                 <ul class="menu-shop">
-                    <li><a href="{{ url_for('shop.products') }}">Shop</a></li>
+                    <li><a href="{{ url_for('shop.products') }}" {% if request.blueprint == 'shop' and not on_sale %}aria-current="page"{% endif %}>Shop</a></li>
                     {% if current_sale() %}
                     <li><a class="sale-link" href="{{ url_for('shop.products', sale=1) }}">{{ current_sale().title }}</a></li>
                     {% endif %}
                 </ul>
-                <form class="site-search" action="{{ url_for('shop.products') }}" method="get" role="search">
-                    <input type="search" name="q" placeholder="Search products" aria-label="Search products" maxlength="100">
+                <form class="site-search" action="{{ url_for('shop.products') }}" method="get" role="search" data-suggest="{{ url_for('shop.search_json') }}">
+                    <input type="search" name="q" autocomplete="off" placeholder="Search products" aria-label="Search products" maxlength="100">
+                    <ul class="suggestions" hidden></ul>
                 </form>
                 <ul class="menu-account">
                     {% if g.user %}
@@ -97,9 +98,30 @@
                     {% endif %}
                 </ul>
             </nav>
+            <nav aria-label="Help links">
+                <h2>Help</h2>
+                <ul>
+                    <li><a href="{{ url_for('pages.contact') }}">Contact</a></li>
+                    <li><a href="{{ url_for('pages.about') }}">About</a></li>
+                    <li><a href="{{ url_for('pages.security') }}">Security</a></li>
+                    <li><a href="{{ url_for('pages.privacy') }}">Privacy</a></li>
+                </ul>
+            </nav>
         </div>
         <p class="wrap footer-note">&copy; 2026 Checkout Sentinels. Coursework for ST5041CMD The Internet and Web Technologies.</p>
     </footer>
+    <div class="toast" id="toast" role="status" hidden>
+        <p></p>
+        <a href="{{ url_for('orders.cart') }}">View cart</a>
+    </div>
+    <dialog class="confirm" id="confirm-dialog" aria-labelledby="confirm-text">
+        <p id="confirm-text"></p>
+        <form method="dialog" class="actions">
+            <button class="btn btn-outline" value="no">Go back</button>
+            <button class="btn btn-danger" value="yes">Yes, continue</button>
+        </form>
+    </dialog>
+
     <script src="{{ asset('js/main.js') }}"></script>
 </body>
 </html>

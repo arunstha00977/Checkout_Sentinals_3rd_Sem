@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Privacy{% endblock %}
+{% block content %}
+<article class="prose">
+    <h1>What we store about you</h1>
+    <p class="lead">Only what is needed to run your account, send an order and spot attacks.</p>
+    <dl class="record record-wide">
+        <dt>Your account</dt><dd>Username, email address and a hash of your password. The password itself is never saved.</dd>
+        <dt>Your orders</dt><dd>Name, mobile number, shipping address, payment method and the items you bought.</dd>
+        <dt>Login attempts</dt><dd>Username, IP address, time and whether it worked. This is how we stop password guessing.</dd>
+        <dt>Contact messages</dt><dd>Your name, email address, message and IP address.</dd>
+        <dt>Cookies</dt><dd>One session cookie. It keeps you logged in and remembers your cart. There are no tracking cookies.</dd>
+        <dt>Card details</dt><dd>None. We never ask for card numbers.</dd>
+    </dl>
+    <h2>Seeing or deleting your data</h2>
+    <p><a href="{{ url_for('pages.contact') }}">Send us a message</a> from the email address on your account. Deleting an account also deletes its orders.</p>
+</article>
+{% endblock %}

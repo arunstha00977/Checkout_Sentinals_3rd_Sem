@@ -1,9 +1,12 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf, price %}
+{% from "_macros.html" import csrf, price, product_card %}
 {% block title %}{{ product.name }}{% endblock %}
 {% block description %}{{ product.description or product.name }}{% endblock %}
 {% block content %}
-<p class="breadcrumb"><a href="{{ url_for('shop.products') }}">All products</a></p>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('shop.products') }}">All products</a>
+    {% if product.category_name %}<a href="{{ url_for('shop.products', category=product.category_id) }}">{{ product.category_name }}</a>{% endif %}
+</nav>
 <article class="detail">
     <figure class="product-photo">
         <img src="{{ product_image_url(product) }}" alt="{{ product.name }}" width="1000" height="1000">
@@ -17,7 +20,7 @@
         <p class="hint">Sale price until {{ current_sale().ends_at.day }} {{ current_sale().ends_at.strftime("%B, %H:%M") }}.</p>
         {% endif %}
         {% if product.stock > 0 %}
-        <form class="buy" method="post" action="{{ url_for('orders.cart_add', product_id=product.id) }}">
+        <form class="buy" method="post" action="{{ url_for('orders.cart_add', product_id=product.id) }}" data-cart-add>
             {{ csrf() }}
             <div class="form-group">
                 <label for="quantity">Quantity</label>
@@ -25,7 +28,7 @@
             </div>
             <button class="btn btn-large" type="submit">Add to cart</button>
         </form>
-        <p class="stock">{{ product.stock }} in stock</p>
+        <p class="stock">{% if product.stock <= 10 %}Only {{ product.stock }} left{% else %}In stock{% endif %}</p>
         {% else %}
         <p class="stock">Sold out</p>
         {% endif %}
@@ -35,4 +38,13 @@
         </ul>
     </div>
 </article>
+
+{% if related %}
+<aside class="related" aria-labelledby="related-heading">
+    <h2 id="related-heading">You may also need</h2>
+    <div class="product-grid grid-four">
+        {% for p in related %}{{ product_card(p) }}{% endfor %}
+    </div>
+</aside>
+{% endif %}
 {% endblock %}
