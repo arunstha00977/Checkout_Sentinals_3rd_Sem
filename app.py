@@ -46,7 +46,7 @@ def create_app():
 
     @app.route("/")
     def index():
-        return render_template("index.html")
+        return render_template("index.html", featured=shop.featured_products())
 
     register_error_handlers(app)
 
