@@ -1,26 +1,26 @@
-{% extends "base.html" %}
+{% extends "admin/base.html" %}
 {% block title %}Admin{% endblock %}
 {% block content %}
-<h1>Admin panel</h1>
-{% include "admin/_nav.html" %}
-<section class="stats">
-    <article class="card"><h2>{{ stats.users }}</h2><p>Users</p></article>
-    <article class="card"><h2>{{ stats.products }}</h2><p>Products</p></article>
-    <article class="card"><h2>{{ stats.orders }}</h2><p>Orders</p></article>
-    <article class="card"><h2>{{ stats.flagged }}</h2><p>Flagged orders</p></article>
-    <article class="card"><h2>{{ stats.open_alerts }}</h2><p>Open security alerts</p></article>
-    <article class="card"><h2>{{ stats.failed_logins }}</h2><p>Failed logins (24h)</p></article>
-</section>
+<h1>Dashboard</h1>
+<dl class="stats">
+    <div class="{{ 'needs-action' if stats.open_alerts }}"><dt>Open security alerts</dt><dd>{{ stats.open_alerts }}</dd></div>
+    <div class="{{ 'needs-action' if stats.flagged }}"><dt>Flagged orders</dt><dd>{{ stats.flagged }}</dd></div>
+    <div><dt>Failed logins (24h)</dt><dd>{{ stats.failed_logins }}</dd></div>
+    <div><dt>Orders</dt><dd>{{ stats.orders }}</dd></div>
+    <div><dt>Products</dt><dd>{{ stats.products }}</dd></div>
+    <div><dt>Users</dt><dd>{{ stats.users }}</dd></div>
+</dl>
 
 <h2>Latest open alerts</h2>
 {% if recent_alerts %}
-<ul class="card summary">
+<ul class="alert-list">
     {% for a in recent_alerts %}
-        <li><span class="tag tag-{{ a.severity }}">{{ a.severity }}</span>
-            <a href="{{ url_for('admin.alert_detail', alert_id=a.id) }}">{{ a.description }}</a></li>
+    <li><span class="tag tag-{{ a.severity }}">{{ a.severity }}</span>
+        <a href="{{ url_for('admin.alert_detail', alert_id=a.id) }}">{{ a.description }}</a>
+        <time class="hint" datetime="{{ a.created_at.isoformat() }}">{{ a.created_at.strftime("%Y-%m-%d %H:%M") }}</time></li>
     {% endfor %}
 </ul>
 {% else %}
-<p class="card empty-state">No open alerts. All quiet.</p>
+<p class="hint">No open alerts.</p>
 {% endif %}
 {% endblock %}

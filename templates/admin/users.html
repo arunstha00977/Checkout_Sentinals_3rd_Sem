@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "admin/base.html" %}
+{% from "_macros.html" import csrf %}
 {% block title %}Manage users{% endblock %}
 {% block content %}
 <h1>Users</h1>
-{% include "admin/_nav.html" %}
 <div class="table-wrap">
 <table>
     <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Account</th><th>Joined</th><th>Actions</th></tr></thead>
@@ -19,7 +19,7 @@
                 {% if u.id != g.user.id %}
                 <div class="actions">
                     <form class="actions" method="post" action="{{ url_for('admin.user_update', user_id=u.id) }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {{ csrf() }}
                         <select name="role" aria-label="Role">
                             <option value="customer" {{ "selected" if u.role == "customer" }}>Customer</option>
                             <option value="admin" {{ "selected" if u.role == "admin" }}>Admin</option>
@@ -30,9 +30,9 @@
                         </select>
                         <button class="btn btn-small" type="submit">Save</button>
                     </form>
-                    <form class="inline-form" method="post" action="{{ url_for('admin.user_delete', user_id=u.id) }}"
+                    <form method="post" action="{{ url_for('admin.user_delete', user_id=u.id) }}"
                           data-confirm="Delete user {{ u.username }} and their orders?">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {{ csrf() }}
                         <button class="btn btn-small btn-danger" type="submit">Delete</button>
                     </form>
                 </div>

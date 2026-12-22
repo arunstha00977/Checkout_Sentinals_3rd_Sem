@@ -1,17 +1,16 @@
-{% extends "base.html" %}
+{% extends "admin/base.html" %}
+{% from "_macros.html" import csrf %}
 {% block title %}Security alerts{% endblock %}
 {% block content %}
 <div class="toolbar">
-    <h1>&#128737; Security alerts</h1>
-    <a class="btn" href="{{ url_for('admin.alert_create') }}">+ Report incident</a>
+    <h1>Security alerts</h1>
+    <a class="btn" href="{{ url_for('admin.alert_create') }}">Report incident</a>
 </div>
-{% include "admin/_nav.html" %}
-<p class="actions">
-    Show:
+<nav class="tabs" aria-label="Filter alerts">
     {% for s in ("open", "resolved", "all") %}
-        <a class="btn btn-small {{ '' if s == status else 'btn-secondary' }}" href="{{ url_for('admin.alerts', status=s) }}">{{ s|capitalize }}</a>
+        <a href="{{ url_for('admin.alerts', status=s) }}" {% if s == status %}aria-current="page"{% endif %}>{{ s|capitalize }}</a>
     {% endfor %}
-</p>
+</nav>
 <div class="table-wrap">
 <table>
     <thead><tr><th>ID</th><th>Severity</th><th>Type</th><th>Description</th><th>User</th><th>IP</th><th>When</th><th>Status</th><th>Actions</th></tr></thead>
@@ -26,14 +25,14 @@
             <td>{{ a.ip_address or "-" }}</td>
             <td>{{ a.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
             <td><span class="tag tag-{{ a.status }}">{{ a.status }}</span></td>
-            <td class="actions">
-                <a class="btn btn-small" href="{{ url_for('admin.alert_detail', alert_id=a.id) }}">Review</a>
-                <form class="inline-form" method="post" action="{{ url_for('admin.alert_delete', alert_id=a.id) }}"
+            <td><div class="actions">
+                <a class="btn btn-small btn-outline" href="{{ url_for('admin.alert_detail', alert_id=a.id) }}">Review</a>
+                <form method="post" action="{{ url_for('admin.alert_delete', alert_id=a.id) }}"
                       data-confirm="Delete alert #{{ a.id }}?">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {{ csrf() }}
                     <button class="btn btn-small btn-danger" type="submit">Delete</button>
                 </form>
-            </td>
+            </div></td>
         </tr>
     {% else %}
         <tr><td colspan="9">No security alerts. All quiet.</td></tr>

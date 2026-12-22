@@ -1,20 +1,19 @@
-{% extends "base.html" %}
+{% extends "admin/base.html" %}
 {% block title %}Manage orders{% endblock %}
 {% block content %}
 <h1>Orders</h1>
-{% include "admin/_nav.html" %}
 <div class="table-wrap">
 <table>
-    <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total (NPR)</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th class="num">Total (NPR)</th><th>Status</th><th></th></tr></thead>
     <tbody>
     {% for o in orders %}
         <tr>
             <td>#{{ o.id }}</td>
             <td>{{ o.username }}</td>
             <td>{{ o.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
-            <td>{{ "{:,.2f}".format(o.total) }}</td>
+            <td class="num">{{ "{:,.2f}".format(o.total) }}</td>
             <td><span class="tag tag-{{ o.status }}">{{ o.status }}</span></td>
-            <td><a class="btn btn-small" href="{{ url_for('admin.order_detail', order_id=o.id) }}">Manage</a></td>
+            <td><a class="btn btn-small btn-outline" href="{{ url_for('admin.order_detail', order_id=o.id) }}">Manage</a></td>
         </tr>
     {% else %}
         <tr><td colspan="6">No orders yet.</td></tr>

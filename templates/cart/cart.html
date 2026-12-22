@@ -1,43 +1,45 @@
 {% extends "base.html" %}
+{% from "_macros.html" import csrf, checkout_steps %}
 {% block title %}Your cart{% endblock %}
 {% block content %}
-<h1>Your cart</h1>
 {% if items %}
-<div class="table-wrap">
-<table>
-    <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr></thead>
-    <tbody>
-    {% for item in items %}
-        <tr>
-            <td>{{ item.product.name }}</td>
-            <td>NPR {{ "{:,.2f}".format(item.product.price) }}</td>
-            <td>
-                <form class="actions" method="post" action="{{ url_for('orders.cart_update', product_id=item.product.id) }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ [item.product.stock, 99]|min }}" class="qty">
-                    <button class="btn btn-small btn-secondary" type="submit">Update</button>
-                </form>
-            </td>
-            <td>NPR {{ "{:,.2f}".format(item.subtotal) }}</td>
-            <td>
-                <form class="inline-form" method="post" action="{{ url_for('orders.cart_remove', product_id=item.product.id) }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button class="btn btn-small btn-danger" type="submit">Remove</button>
-                </form>
-            </td>
-        </tr>
-    {% endfor %}
-    </tbody>
-</table>
-</div>
-<div class="toolbar cart-total">
-    <p class="price">Total: NPR {{ "{:,.2f}".format(total) }}</p>
-    <a class="btn" href="{{ url_for('orders.checkout') }}">Proceed to checkout</a>
+{{ checkout_steps(1) }}
+<h1>Your cart</h1>
+<div class="split">
+    <ul class="cart-list">
+        {% for item in items %}
+        {% set p = item.product %}
+        <li>
+            <img src="{{ product_image_url(p) }}" alt="" width="1000" height="1000">
+            <div class="cart-item">
+                <h2><a href="{{ url_for('shop.product_detail', product_id=p.id) }}">{{ p.name }}</a></h2>
+                <p class="hint">{{ p.price|npr }} each{% if p.old_price %}, normally {{ p.old_price|npr }}{% endif %}</p>
+                <div class="actions">
+                    <form class="actions" method="post" action="{{ url_for('orders.cart_update', product_id=p.id) }}">
+                        {{ csrf() }}
+                        <input class="qty" type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ [p.stock, 99]|min }}" aria-label="Quantity of {{ p.name }}">
+                        <button class="btn btn-small btn-outline" type="submit">Update</button>
+                    </form>
+                    <form method="post" action="{{ url_for('orders.cart_remove', product_id=p.id) }}">
+                        {{ csrf() }}
+                        <button class="link-button" type="submit" aria-label="Remove {{ p.name }}">Remove</button>
+                    </form>
+                </div>
+            </div>
+            <p class="cart-subtotal">{{ item.subtotal|npr }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+    <aside class="panel" aria-label="Order total">
+        <p class="total"><span>Total</span> <strong>{{ total|npr }}</strong></p>
+        <a class="btn btn-large btn-block" href="{{ url_for('orders.checkout') }}">Checkout</a>
+        <p class="hint">Stock and prices are checked again when you place the order.</p>
+    </aside>
 </div>
 {% else %}
-<div class="card empty-state">
-    <p>Your cart is empty.</p>
-    <a class="btn" href="{{ url_for('shop.products') }}">Go shopping</a>
+<div class="empty-state">
+    <h1>Your cart is empty</h1>
+    <a class="btn" href="{{ url_for('shop.products') }}">See all products</a>
 </div>
 {% endif %}
 {% endblock %}

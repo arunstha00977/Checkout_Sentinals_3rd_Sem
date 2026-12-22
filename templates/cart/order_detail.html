@@ -1,29 +1,43 @@
 {% extends "base.html" %}
+{% from "_macros.html" import csrf, checkout_steps %}
 {% block title %}Order #{{ order.id }}{% endblock %}
 {% block content %}
-<section class="card form-card wide">
-    <h1>Order #{{ order.id }} <span class="tag tag-{{ order.status }}">{{ order.status }}</span></h1>
-    <p><strong>Placed:</strong> {{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</p>
-    <p><strong>Ship to:</strong> {{ order.full_name }}, {{ order.phone }}<br>{{ order.shipping_address }}</p>
-    <p><strong>Payment:</strong> {{ {"cod": "Cash on delivery", "esewa": "eSewa", "khalti": "Khalti"}[order.payment_method] }}</p>
-    {% if order.status == "flagged" %}
-        <p class="flash flash-warning">We are giving this order a quick security check before it ships. This page will show the new status once it is approved.</p>
+{% if just_placed and order.status != "cancelled" %}
+{{ checkout_steps(3) }}
+<h1>Thank you, we have your order</h1>
+{% else %}
+<p class="breadcrumb"><a href="{{ url_for('orders.my_orders') }}">My orders</a></p>
+<h1>Order #{{ order.id }}</h1>
+{% endif %}
+{% if order.status == "flagged" %}
+<p class="flash flash-warning">We are giving this order a quick security check before it ships. This page will show the new status once it is approved.</p>
+{% endif %}
+<div class="split">
+    <dl class="record">
+        <dt>Order</dt><dd>#{{ order.id }}</dd>
+        <dt>Status</dt><dd><span class="tag tag-{{ order.status }}">{{ order.status }}</span></dd>
+        <dt>Placed</dt><dd>{{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</dd>
+        <dt>Ship to</dt><dd>{{ order.full_name }}, {{ order.phone }}<br>{{ order.shipping_address }}</dd>
+        <dt>Payment</dt><dd>{{ {"cod": "Cash on delivery", "esewa": "eSewa", "khalti": "Khalti"}[order.payment_method] }}</dd>
+    </dl>
+    <aside class="panel" aria-label="Items in this order">
+        <h2>Items</h2>
+        <ul class="lines">
+            {% for i in items %}
+            <li><span>{{ i.quantity }} &times; {{ i.product_name }}</span> <span>{{ (i.unit_price * i.quantity)|npr }}</span></li>
+            {% endfor %}
+        </ul>
+        <p class="total"><span>Total</span> <strong>{{ order.total|npr }}</strong></p>
+    </aside>
+</div>
+<div class="actions page-actions">
+    <a class="btn" href="{{ url_for('shop.products') }}">Keep shopping</a>
+    {% if just_placed %}<a class="btn btn-outline" href="{{ url_for('orders.my_orders') }}">My orders</a>{% endif %}
+    {% if order.status in ("pending", "flagged") and order.user_id == g.user.id %}
+    <form method="post" action="{{ url_for('orders.order_cancel', order_id=order.id) }}" data-confirm="Cancel this order?">
+        {{ csrf() }}
+        <button class="btn btn-danger" type="submit">Cancel order</button>
+    </form>
     {% endif %}
-    <ul class="summary">
-        {% for i in items %}
-            <li>{{ i.quantity }} &times; {{ i.product_name }} @ NPR {{ "{:,.2f}".format(i.unit_price) }}</li>
-        {% endfor %}
-    </ul>
-    <p class="price">Total: NPR {{ "{:,.2f}".format(order.total) }}</p>
-    <div class="actions">
-        <a class="btn btn-secondary" href="{{ url_for('orders.my_orders') }}">My orders</a>
-        {% if order.status in ("pending", "flagged") and order.user_id == g.user.id %}
-        <form class="inline-form" method="post" action="{{ url_for('orders.order_cancel', order_id=order.id) }}"
-              data-confirm="Cancel this order?">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="btn btn-danger" type="submit">Cancel order</button>
-        </form>
-        {% endif %}
-    </div>
-</section>
+</div>
 {% endblock %}

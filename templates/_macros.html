@@ -1,0 +1,51 @@
+{# Small pieces of HTML used on more than one page #}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro price(p) %}
+<p class="price{{ ' price-sale' if p.old_price }}">
+    {% if p.old_price %}<span class="visually-hidden">Sale price</span>{% endif %}
+    {{ p.price|npr }}
+    {% if p.old_price %}<span class="visually-hidden">Normal price</span> <s>{{ p.old_price|npr }}</s>{% endif %}
+</p>
+{% endmacro %}
+
+{% macro product_card(p, heading="h3") %}
+<article class="product">
+    <a class="product-photo" href="{{ url_for('shop.product_detail', product_id=p.id) }}" tabindex="-1" aria-hidden="true">
+        <img src="{{ product_image_url(p) }}" alt="" width="1000" height="1000" loading="lazy">
+        {% if p.percent_off %}<span class="off">{{ p.percent_off }}% off</span>{% endif %}
+    </a>
+    <div class="product-info">
+        <{{ heading }}><a href="{{ url_for('shop.product_detail', product_id=p.id) }}">{{ p.name }}</a></{{ heading }}>
+        <p class="product-text">{{ p.description or "" }}</p>
+        {{ price(p) }}
+        {% if p.stock > 0 %}
+        <form method="post" action="{{ url_for('orders.cart_add', product_id=p.id) }}">
+            {{ csrf() }}
+            <input type="hidden" name="quantity" value="1">
+            <button class="btn btn-outline" type="submit" aria-label="Add {{ p.name }} to cart">Add to cart</button>
+        </form>
+        {% else %}
+        <p class="stock">Sold out</p>
+        {% endif %}
+    </div>
+</article>
+{% endmacro %}
+
+{% macro countdown(sale) %}
+<dl class="countdown" data-seconds-left="{{ sale.seconds_left }}" aria-label="Time left in the sale">
+    {% for label, value in countdown_parts(sale.seconds_left) %}
+    <div><dd data-part="{{ label }}">{{ "%02d"|format(value) }}</dd><dt>{{ label }}</dt></div>
+    {% endfor %}
+</dl>
+{% endmacro %}
+
+{% macro checkout_steps(current) %}
+<ol class="steps" aria-label="Checkout progress">
+    {% for step in ("Cart", "Details", "Done") %}
+    <li class="{{ 'is-done' if loop.index < current }}{{ 'is-current' if loop.index == current }}"
+        {% if loop.index == current %}aria-current="step"{% endif %}>{{ step }}</li>
+    {% endfor %}
+</ol>
+{% endmacro %}
