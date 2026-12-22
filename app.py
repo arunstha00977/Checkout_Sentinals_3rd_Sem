@@ -24,10 +24,12 @@ def create_app():
     import shop
     import admin
     import orders
+    import pages
     app.register_blueprint(auth.bp)
     app.register_blueprint(shop.bp)
     app.register_blueprint(admin.bp)
     app.register_blueprint(orders.bp)
+    app.register_blueprint(pages.bp)
 
     @app.after_request
     def set_security_headers(response):
@@ -63,7 +65,8 @@ def create_app():
     @app.route("/")
     def index():
         deals = shop.sale_products(limit=5)
-        return render_template("index.html", deals=deals, featured=deals or shop.featured_products(limit=5))
+        return render_template("index.html", deals=deals, featured=deals or shop.featured_products(limit=5),
+                               categories=shop.categories_with_photo())
 
     register_error_handlers(app)
 

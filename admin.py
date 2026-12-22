@@ -1,10 +1,12 @@
 """Admin panel. Every route here needs the 'admin' role (role-based access control)."""
+from datetime import date, timedelta
+
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from db import execute, query
 from security import admin_required
 from uploads import delete_product_image, save_product_image
-from validators import validate_product, validate_sale
+from validators import validate_category, validate_product, validate_sale
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -18,12 +20,33 @@ def dashboard():
         "orders": query("SELECT COUNT(*) AS n FROM orders", one=True)["n"],
         "flagged": query("SELECT COUNT(*) AS n FROM orders WHERE status = 'flagged'", one=True)["n"],
         "open_alerts": query("SELECT COUNT(*) AS n FROM security_alerts WHERE status = 'open'", one=True)["n"],
+        "messages": query("SELECT COUNT(*) AS n FROM contact_messages WHERE status = 'new'", one=True)["n"],
+        "low_stock": query("SELECT COUNT(*) AS n FROM products WHERE stock <= 10", one=True)["n"],
         "failed_logins": query("""SELECT COUNT(*) AS n FROM login_attempts
                                   WHERE success = FALSE AND created_at > NOW() - INTERVAL 1 DAY""", one=True)["n"],
     }
     recent_alerts = query("""SELECT * FROM security_alerts WHERE status = 'open'
                              ORDER BY created_at DESC LIMIT 5""")
-    return render_template("admin/dashboard.html", stats=stats, recent_alerts=recent_alerts)
+    recent_orders = query("""SELECT o.id, o.total, o.status, o.created_at, u.username
+                             FROM orders o JOIN users u ON u.id = o.user_id
+                             ORDER BY o.created_at DESC, o.id DESC LIMIT 5""")
+    return render_template("admin/dashboard.html", stats=stats, recent_alerts=recent_alerts,
+                           recent_orders=recent_orders, days=orders_per_day())
+
+
+def orders_per_day(number_of_days=7):
+    """Order value for each of the last days, for the dashboard chart. Cancelled orders are left out."""
+    rows = query("""SELECT DATE(created_at) AS day, COUNT(*) AS orders, SUM(total) AS total FROM orders
+                    WHERE status != 'cancelled' AND created_at >= CURDATE() - INTERVAL %s DAY
+                    GROUP BY DATE(created_at)""", (number_of_days - 1,))
+    by_day = {r["day"]: r for r in rows}
+    days = [date.today() - timedelta(days=n) for n in range(number_of_days - 1, -1, -1)]
+    result = [{"day": d, "orders": by_day[d]["orders"] if d in by_day else 0,
+               "total": by_day[d]["total"] if d in by_day else 0} for d in days]
+    highest = max(r["total"] for r in result) or 1
+    for r in result:
+        r["percent"] = round(float(r["total"] / highest) * 100)
+    return result
 
 
 # ---------- Products CRUD ----------
@@ -31,8 +54,19 @@ def dashboard():
 @bp.route("/products")
 @admin_required
 def products():
-    rows = query("SELECT * FROM products ORDER BY id DESC")
+    rows = query("""SELECT p.*, c.name AS category_name FROM products p
+                    LEFT JOIN categories c ON c.id = p.category_id ORDER BY p.id DESC""")
     return render_template("admin/products.html", products=rows)
+
+
+def all_categories():
+    return query("SELECT id, name FROM categories ORDER BY name")
+
+
+def chosen_category():
+    """The category picked in the product form, or None if it is empty or does not exist."""
+    category_id = request.form.get("category_id", type=int)
+    return category_id if any(c["id"] == category_id for c in all_categories()) else None
 
 
 def handle_image_upload():
@@ -59,13 +93,14 @@ def product_create():
                 flash(e, "danger")
             product = request.form
         else:
-            execute("""INSERT INTO products (name, description, price, sale_price, stock, image_filename)
-                       VALUES (%s, %s, %s, %s, %s, %s)""",
+            execute("""INSERT INTO products (name, description, price, sale_price, stock, image_filename, category_id)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s)""",
                     (product["name"], product["description"], product["price"], product["sale_price"],
-                     product["stock"], image_filename))
+                     product["stock"], image_filename, chosen_category()))
             flash(f"Product '{product['name']}' added.", "success")
             return redirect(url_for("admin.products"))
-    return render_template("admin/product_form.html", product=product, editing=False)
+    return render_template("admin/product_form.html", product=product, editing=False,
+                           categories=all_categories())
 
 
 @bp.route("/products/<int:product_id>/edit", methods=["GET", "POST"])
@@ -91,12 +126,13 @@ def product_edit(product_id):
                 delete_product_image(image_filename)    # old file is no longer needed
                 image_filename = new_image
             execute("""UPDATE products SET name = %s, description = %s, price = %s, sale_price = %s,
-                       stock = %s, image_filename = %s WHERE id = %s""",
+                       stock = %s, image_filename = %s, category_id = %s WHERE id = %s""",
                     (cleaned["name"], cleaned["description"], cleaned["price"], cleaned["sale_price"],
-                     cleaned["stock"], image_filename, product_id))
+                     cleaned["stock"], image_filename, chosen_category(), product_id))
             flash("Product updated.", "success")
             return redirect(url_for("admin.products"))
-    return render_template("admin/product_form.html", product=product, editing=True)
+    return render_template("admin/product_form.html", product=product, editing=True,
+                           categories=all_categories())
 
 
 @bp.route("/products/<int:product_id>/delete", methods=["POST"])
@@ -108,6 +144,78 @@ def product_delete(product_id):
         delete_product_image(product["image_filename"])
     flash("Product deleted.", "info")
     return redirect(url_for("admin.products"))
+
+
+# ---------- Categories CRUD ----------
+
+@bp.route("/categories", methods=["GET", "POST"])
+@bp.route("/categories/<int:category_id>/edit", methods=["GET", "POST"])
+@admin_required
+def categories(category_id=None):
+    """The list and the add/edit form share one page."""
+    form = {"name": "", "description": ""}
+    if category_id is not None:
+        form = query("SELECT * FROM categories WHERE id = %s", (category_id,), one=True)
+        if form is None:
+            abort(404)
+    if request.method == "POST":
+        errors, cleaned = validate_category(request.form.get("name"), request.form.get("description"))
+        if not errors and query("SELECT id FROM categories WHERE name = %s AND id != %s",
+                                (cleaned["name"], category_id or 0), one=True):
+            errors.append("There is already a category with that name.")
+        if errors:
+            for e in errors:
+                flash(e, "danger")
+            form = cleaned
+        else:
+            if category_id is None:
+                execute("INSERT INTO categories (name, description) VALUES (%s, %s)",
+                        (cleaned["name"], cleaned["description"]))
+            else:
+                execute("UPDATE categories SET name = %s, description = %s WHERE id = %s",
+                        (cleaned["name"], cleaned["description"], category_id))
+            flash(f"Category '{cleaned['name']}' saved.", "success")
+            return redirect(url_for("admin.categories"))
+    rows = query("""SELECT c.*, COUNT(p.id) AS products FROM categories c
+                    LEFT JOIN products p ON p.category_id = c.id
+                    GROUP BY c.id, c.name, c.description ORDER BY c.id""")
+    return render_template("admin/categories.html", categories=rows, form=form, editing=category_id is not None)
+
+
+@bp.route("/categories/<int:category_id>/delete", methods=["POST"])
+@admin_required
+def category_delete(category_id):
+    execute("DELETE FROM categories WHERE id = %s", (category_id,))
+    flash("Category deleted. Its products are still in the shop.", "info")
+    return redirect(url_for("admin.categories"))
+
+
+# ---------- Messages from the contact page ----------
+
+@bp.route("/messages")
+@admin_required
+def messages():
+    rows = query("SELECT * FROM contact_messages ORDER BY FIELD(status, 'new', 'done'), created_at DESC, id DESC")
+    return render_template("admin/messages.html", messages=rows)
+
+
+@bp.route("/messages/<int:message_id>/status", methods=["POST"])
+@admin_required
+def message_status(message_id):
+    status = request.form.get("status")
+    if status not in ("new", "done"):
+        abort(400)
+    execute("UPDATE contact_messages SET status = %s WHERE id = %s", (status, message_id))
+    flash("Message marked as done." if status == "done" else "Message marked as new.", "success")
+    return redirect(url_for("admin.messages"))
+
+
+@bp.route("/messages/<int:message_id>/delete", methods=["POST"])
+@admin_required
+def message_delete(message_id):
+    execute("DELETE FROM contact_messages WHERE id = %s", (message_id,))
+    flash("Message deleted.", "info")
+    return redirect(url_for("admin.messages"))
 
 
 # ---------- Sales CRUD ----------

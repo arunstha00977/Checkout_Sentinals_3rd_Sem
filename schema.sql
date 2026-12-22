@@ -16,16 +16,25 @@ CREATE TABLE IF NOT EXISTS users (
     created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Product categories (managed in the admin panel)
+CREATE TABLE IF NOT EXISTS categories (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(40)  NOT NULL UNIQUE,
+    description VARCHAR(120) NOT NULL DEFAULT ''
+);
+
 -- Products sold in the shop
 CREATE TABLE IF NOT EXISTS products (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     name        VARCHAR(100)  NOT NULL,
     description TEXT,
+    category_id INT NULL,
     price       DECIMAL(10,2) NOT NULL CHECK (price >= 0),
     sale_price  DECIMAL(10,2) NULL,           -- only charged while a sale is running
     stock       INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
     image_filename VARCHAR(64) NULL,          -- random name of the uploaded image (NULL = placeholder)
-    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
 );
 
 -- Sale events shown on the homepage. Sale prices apply between starts_at and ends_at
@@ -90,13 +99,32 @@ CREATE TABLE IF NOT EXISTS security_alerts (
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL
 );
 
--- A few sample products (their pictures are in static/img/products/sample)
-INSERT INTO products (name, description, price, sale_price, stock, image_filename) VALUES
-('USB Security Key', 'Hardware key for two-factor authentication.', 4500.00, 3600.00, 25, 'sample/usb-security-key.webp'),
-('Privacy Screen Filter', 'Stops people next to you reading your laptop screen.', 2200.00, 1650.00, 40, 'sample/privacy-screen-filter.webp'),
-('Webcam Cover (3 pack)', 'Slide covers for laptop and phone cameras.', 350.00, 245.00, 200, 'sample/webcam-cover.webp'),
-('Encrypted USB Drive 32GB', 'AES-256 hardware-encrypted flash drive with keypad.', 9800.00, 7350.00, 10, 'sample/encrypted-usb-drive.webp'),
-('Faraday Phone Pouch', 'Blocks signals to your phone and car key.', 1500.00, 900.00, 60, 'sample/faraday-phone-pouch.webp');
+-- Messages sent from the contact page
+CREATE TABLE IF NOT EXISTS contact_messages (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    name       VARCHAR(100) NOT NULL,
+    email      VARCHAR(120) NOT NULL,
+    message    TEXT NOT NULL,
+    status     ENUM('new', 'done') NOT NULL DEFAULT 'new',
+    ip_address VARCHAR(45),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Sample categories and products (their pictures are in static/img/products/sample)
+INSERT INTO categories (id, name, description) VALUES
+(1, 'Laptop', 'Keep your screen, camera and laptop to yourself.'),
+(2, 'Phone and wallet', 'Block signals, skimmers and risky chargers.'),
+(3, 'Logins and files', 'Lock accounts and drives with real hardware.');
+
+INSERT INTO products (name, description, category_id, price, sale_price, stock, image_filename) VALUES
+('USB Security Key', 'Hardware key for two-factor authentication.', 3, 4500.00, 3600.00, 25, 'sample/usb-security-key.webp'),
+('Privacy Screen Filter', 'Stops people next to you reading your laptop screen.', 1, 2200.00, 1650.00, 40, 'sample/privacy-screen-filter.webp'),
+('Webcam Cover (3 pack)', 'Slide covers for laptop and phone cameras.', 1, 350.00, 245.00, 200, 'sample/webcam-cover.webp'),
+('Encrypted USB Drive 32GB', 'AES-256 hardware-encrypted flash drive with keypad.', 3, 9800.00, 7350.00, 10, 'sample/encrypted-usb-drive.webp'),
+('Faraday Phone Pouch', 'Blocks signals to your phone and car key.', 2, 1500.00, 900.00, 60, 'sample/faraday-phone-pouch.webp'),
+('Laptop Cable Lock', 'Four-digit combination lock with a coated steel cable.', 1, 2800.00, 2100.00, 30, 'sample/laptop-cable-lock.webp'),
+('RFID Card Holder', 'Slim metal holder that blocks contactless card readers.', 2, 1200.00, NULL, 50, 'sample/rfid-card-holder.webp'),
+('USB Data Blocker (2 pack)', 'Charge from any public USB port without sharing data.', 2, 950.00, NULL, 80, 'sample/usb-data-blocker.webp');
 
 -- A sample sale that runs for 10 days from today
 INSERT INTO sales (title, tagline, starts_at, ends_at) VALUES

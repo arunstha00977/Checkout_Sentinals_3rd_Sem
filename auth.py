@@ -60,7 +60,10 @@ def login():
                 flash("This account has been locked. Please contact the shop admin.", "danger")
                 return render_template("auth/login.html", username=username), 403
             sentinel.record_login(username, True, user["id"])
+            cart = session.get("cart")
             session.clear()                     # new session on login (stops session fixation)
+            if cart:
+                session["cart"] = cart          # keep what they picked before logging in
             session["user_id"] = user["id"]
             session.permanent = True            # expires after PERMANENT_SESSION_LIFETIME
             flash(f"Welcome back, {user['username']}!", "success")
