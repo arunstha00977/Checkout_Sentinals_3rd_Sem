@@ -3,23 +3,45 @@
 {% block content %}
 <section class="hero">
     <h1>Shop safely. We guard every checkout.</h1>
-    <p>Checkout Sentinels is an online store for privacy and security gear. Our Sentinel watches
-       every login and order for signs of attack, so your account and payments stay safe.</p>
+    <p>Privacy and security gear for your laptop, phone and keys, from a shop that watches
+       every login and order for signs of trouble.</p>
     <p><a class="btn" href="{{ url_for('shop.products') }}">Start shopping</a></p>
 </section>
 
-<section class="features">
-    <article class="card">
-        <h2>Hashed passwords</h2>
-        <p>Your password is never stored as plain text.</p>
-    </article>
-    <article class="card">
-        <h2>Brute-force guard</h2>
-        <p>Too many wrong passwords and the account is blocked for a while.</p>
-    </article>
-    <article class="card">
-        <h2>Order monitoring</h2>
-        <p>Unusual orders are flagged for an admin to review before shipping.</p>
-    </article>
+{% if featured %}
+<section class="home-section" aria-labelledby="featured-heading">
+    <h2 id="featured-heading">Featured products</h2>
+    <p class="section-intro">Popular picks that are in stock right now.</p>
+    <div class="product-grid">
+        {% for p in featured %}
+        <article class="card">
+            <a href="{{ url_for('shop.product_detail', product_id=p.id) }}" tabindex="-1">
+                <img class="product-image" src="{{ product_image_url(p) }}" alt="{{ p.name }}" width="400" height="300">
+            </a>
+            <h3><a href="{{ url_for('shop.product_detail', product_id=p.id) }}">{{ p.name }}</a></h3>
+            <div class="price">NPR {{ "{:,.2f}".format(p.price) }}</div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="home-section" aria-labelledby="safety-heading">
+    <h2 id="safety-heading">How we keep you safe</h2>
+    <p class="section-intro">Security is built into every step, from signing up to placing an order.</p>
+    <div class="features">
+        <article class="card">
+            <h3>Your password stays secret</h3>
+            <p>We store only a scrambled (hashed) version, so nobody here can read it.</p>
+        </article>
+        <article class="card">
+            <h3>Password guessing is stopped</h3>
+            <p>After too many wrong passwords, logins to that account are paused for a while.</p>
+        </article>
+        <article class="card">
+            <h3>Unusual orders are checked</h3>
+            <p>Very large or rapid orders are held until a person has reviewed them.</p>
+        </article>
+    </div>
 </section>
 {% endblock %}
