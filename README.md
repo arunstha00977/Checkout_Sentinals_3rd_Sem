@@ -15,7 +15,7 @@ review in the admin panel.
 | Shop | Product list with search and product photos (placeholder when none), product details, add to cart. |
 | Cart and checkout | Update quantities, remove items, checkout form with validation, stock checked inside a database transaction. |
 | My orders | Customers see only their own orders and can cancel pending ones. |
-| Admin panel | Dashboard, product CRUD, order review and status changes, user roles and locking, Sentinel alerts. |
+| Admin panel | Dashboard, product CRUD, order review and status changes, user roles and locking, security alerts. |
 | Sentinel | Blocks brute-force logins, flags very large orders and bursts of orders, logs attempts to open admin pages. |
 
 ## CRUD operations

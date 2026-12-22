@@ -14,7 +14,7 @@
     <p class="price">Total: NPR {{ "{:,.2f}".format(order.total) }}</p>
 
     {% if alerts %}
-        <h2>Sentinel alerts for this order</h2>
+        <h2>Security alerts for this order</h2>
         <ul class="summary">
         {% for a in alerts %}
             <li><span class="tag tag-{{ a.severity }}">{{ a.severity }}</span>

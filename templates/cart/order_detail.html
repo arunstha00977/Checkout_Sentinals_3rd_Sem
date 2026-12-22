@@ -7,7 +7,7 @@
     <p><strong>Ship to:</strong> {{ order.full_name }}, {{ order.phone }}<br>{{ order.shipping_address }}</p>
     <p><strong>Payment:</strong> {{ {"cod": "Cash on delivery", "esewa": "eSewa", "khalti": "Khalti"}[order.payment_method] }}</p>
     {% if order.status == "flagged" %}
-        <p class="flash flash-warning">The Sentinel flagged this order for a security check. An admin will review it soon.</p>
+        <p class="flash flash-warning">We are giving this order a quick security check before it ships. This page will show the new status once it is approved.</p>
     {% endif %}
     <ul class="summary">
         {% for i in items %}
