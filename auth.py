@@ -35,7 +35,7 @@ def register():
                 "INSERT INTO users (username, email, password_hash) VALUES (%s, %s, %s)",
                 (username, email, generate_password_hash(password)),
             )
-            flash("Account created. You can log in now.", "success")
+            flash("Your account is ready. Please log in.", "success")
             return redirect(url_for("auth.login"))
     return render_template("auth/register.html", form=form)
 
@@ -50,14 +50,14 @@ def login():
         password = request.form.get("password", "")
 
         if sentinel.is_login_blocked(username):
-            flash("Too many failed attempts. This account is blocked for a while. "
-                  "Try again later.", "danger")
+            flash("Too many wrong passwords. For your safety, this account is paused "
+                  "for a few minutes. Please try again later.", "danger")
             return render_template("auth/login.html", username=username), 429
 
         user = query("SELECT * FROM users WHERE username = %s", (username,), one=True)
         if user and check_password_hash(user["password_hash"], password):
             if user["is_locked"]:
-                flash("This account has been locked by an administrator.", "danger")
+                flash("This account has been locked. Please contact the shop admin.", "danger")
                 return render_template("auth/login.html", username=username), 403
             sentinel.record_login(username, True, user["id"])
             session.clear()                     # new session on login (stops session fixation)
@@ -69,7 +69,7 @@ def login():
 
         sentinel.record_login(username, False, user["id"] if user else None)
         # Same message whether the username exists or not, so attackers can't find valid usernames
-        flash("Invalid username or password.", "danger")
+        flash("That username and password do not match. Please try again.", "danger")
     return render_template("auth/login.html", username=username)
 
 

@@ -66,15 +66,15 @@ def register_error_handlers(app):
     @app.errorhandler(403)
     def forbidden(e):
         return page(403, "Access denied", "You do not have permission to view this page. "
-                                          "This attempt has been logged.")
+                                          "If you think this is a mistake, please contact the shop admin.")
 
     @app.errorhandler(404)
     def not_found(e):
-        return page(404, "Page not found", "The page you are looking for does not exist.")
+        return page(404, "Page not found", "We could not find that page. It may have been moved or deleted.")
 
     @app.errorhandler(405)
     def method_not_allowed(e):
-        return page(405, "Not allowed", "That action is not allowed here.")
+        return page(405, "Not allowed", "That action is not available on this page.")
 
     @app.errorhandler(413)
     def too_large(e):

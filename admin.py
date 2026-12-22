@@ -108,7 +108,7 @@ def product_delete(product_id):
     return redirect(url_for("admin.products"))
 
 
-# ---------- Sentinel security alerts CRUD ----------
+# ---------- Security alerts CRUD ----------
 
 ALERT_TYPES = ("brute_force", "large_order", "order_burst", "access_denied", "manual")
 SEVERITIES = ("low", "medium", "high")
@@ -149,7 +149,7 @@ def alert_create():
             execute("""INSERT INTO security_alerts (alert_type, severity, description, ip_address)
                        VALUES ('manual', %s, %s, %s)""",
                     (form["severity"], form["description"], request.remote_addr))
-            flash("Alert recorded.", "success")
+            flash("Security alert saved.", "success")
             return redirect(url_for("admin.alerts"))
     return render_template("admin/alert_form.html", form=form, severities=SEVERITIES)
 
@@ -166,11 +166,11 @@ def alert_detail(alert_id):
         severity = request.form.get("severity")
         notes = request.form.get("admin_notes", "").strip()
         if status not in ("open", "resolved") or severity not in SEVERITIES or len(notes) > 2000:
-            flash("Invalid values.", "danger")
+            flash("Please choose a valid status and severity, and keep notes under 2,000 characters.", "danger")
         else:
             execute("UPDATE security_alerts SET status = %s, severity = %s, admin_notes = %s WHERE id = %s",
                     (status, severity, notes, alert_id))
-            flash("Alert updated.", "success")
+            flash("Security alert updated.", "success")
             return redirect(url_for("admin.alerts"))
     return render_template("admin/alert_detail.html", alert=alert, severities=SEVERITIES)
 
@@ -179,7 +179,7 @@ def alert_detail(alert_id):
 @admin_required
 def alert_delete(alert_id):
     execute("DELETE FROM security_alerts WHERE id = %s", (alert_id,))
-    flash("Alert deleted.", "info")
+    flash("Security alert deleted.", "info")
     return redirect(url_for("admin.alerts"))
 
 
@@ -206,7 +206,7 @@ def order_detail(order_id):
     if request.method == "POST":
         new_status = request.form.get("status")
         if new_status not in ORDER_STATUSES:
-            flash("Invalid status.", "danger")
+            flash("Please choose a valid order status.", "danger")
         elif order["status"] == "cancelled":
             flash("A cancelled order cannot be changed.", "warning")
         else:
@@ -240,7 +240,7 @@ def user_update(user_id):
     role = request.form.get("role")
     locked = request.form.get("is_locked") == "1"
     if role not in ("customer", "admin"):
-        flash("Invalid role.", "danger")
+        flash("Please choose a valid role.", "danger")
     else:
         execute("UPDATE users SET role = %s, is_locked = %s WHERE id = %s", (role, locked, user_id))
         flash("User updated.", "success")

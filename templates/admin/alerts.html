@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Sentinel alerts{% endblock %}
+{% block title %}Security alerts{% endblock %}
 {% block content %}
 <div class="toolbar">
-    <h1>&#128737; Sentinel alerts</h1>
+    <h1>&#128737; Security alerts</h1>
     <a class="btn" href="{{ url_for('admin.alert_create') }}">+ Report incident</a>
 </div>
 {% include "admin/_nav.html" %}
@@ -36,7 +36,7 @@
             </td>
         </tr>
     {% else %}
-        <tr><td colspan="9">No alerts. All quiet.</td></tr>
+        <tr><td colspan="9">No security alerts. All quiet.</td></tr>
     {% endfor %}
     </tbody>
 </table>

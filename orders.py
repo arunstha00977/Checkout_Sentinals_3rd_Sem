@@ -92,7 +92,7 @@ def cart_update(product_id):
 def cart_remove(product_id):
     get_cart().pop(str(product_id), None)
     session.modified = True
-    flash("Item removed.", "info")
+    flash("Item removed from your cart.", "info")
     return redirect(url_for("orders.cart"))
 
 
@@ -103,7 +103,7 @@ def cart_remove(product_id):
 def checkout():
     items, total = cart_items()
     if not items:
-        flash("Your cart is empty.", "warning")
+        flash("Your cart is empty. Add a product before checking out.", "warning")
         return redirect(url_for("shop.products"))
 
     form = {"full_name": "", "phone": "", "address": "", "payment_method": "cod"}
@@ -123,8 +123,8 @@ def checkout():
         order_total = sum(i["subtotal"] for i in items)
         if sentinel.check_order(g.user["id"], order_id, order_total):
             execute("UPDATE orders SET status = 'flagged' WHERE id = %s", (order_id,))
-            flash(f"Order #{order_id} placed. Our Sentinel is holding it for a quick security "
-                  "review before it ships.", "warning")
+            flash(f"Order #{order_id} placed. We are doing a quick security check "
+                  "before it ships.", "warning")
         else:
             flash(f"Order #{order_id} placed. Thank you!", "success")
         return redirect(url_for("orders.order_detail", order_id=order_id))
