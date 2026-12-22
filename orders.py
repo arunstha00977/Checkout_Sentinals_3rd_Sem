@@ -6,6 +6,7 @@ from flask import (Blueprint, abort, flash, g, redirect, render_template, reques
 
 import sentinel
 from db import execute, get_db, query
+from sale import apply_sale
 from security import login_required
 from validators import parse_quantity, validate_checkout
 
@@ -24,7 +25,7 @@ def cart_items():
         return [], Decimal("0")
     ids = [int(pid) for pid in cart]
     placeholders = ", ".join(["%s"] * len(ids))
-    products = query(f"SELECT * FROM products WHERE id IN ({placeholders})", tuple(ids))
+    products = apply_sale(query(f"SELECT * FROM products WHERE id IN ({placeholders})", tuple(ids)))
     # Drop products that were deleted since they were added to the cart
     found = {str(p["id"]) for p in products}
     for pid in list(cart):
@@ -115,6 +116,13 @@ def checkout():
                 flash(e, "danger")
             return render_template("cart/checkout.html", items=items, total=total, form=form)
 
+        # A sale can end while the form is open. The form's total is never used as the price,
+        # only compared, so nobody is charged a total they have not seen.
+        shown_total = request.form.get("shown_total")
+        if shown_total is not None and shown_total != str(total):
+            flash("Prices have changed since you opened this page. Please check the new total.", "warning")
+            return render_template("cart/checkout.html", items=items, total=total, form=form)
+
         order_id = place_order(items, form)
         if order_id is None:
             return redirect(url_for("orders.cart"))
@@ -127,7 +135,7 @@ def checkout():
                   "before it ships.", "warning")
         else:
             flash(f"Order #{order_id} placed. Thank you!", "success")
-        return redirect(url_for("orders.order_detail", order_id=order_id))
+        return redirect(url_for("orders.order_detail", order_id=order_id, placed=1))
 
     return render_template("cart/checkout.html", items=items, total=total, form=form)
 
@@ -140,13 +148,14 @@ def place_order(items, form):
         db.start_transaction()
         total = Decimal("0")
         for item in items:
-            cursor.execute("SELECT id, name, price, stock FROM products WHERE id = %s FOR UPDATE",
+            cursor.execute("SELECT id, name, price, sale_price, stock FROM products WHERE id = %s FOR UPDATE",
                            (item["product"]["id"],))
             p = cursor.fetchone()
             if p is None or p["stock"] < item["quantity"]:
                 db.rollback()
                 flash(f"Not enough stock for {item['product']['name']}. Please update your cart.", "danger")
                 return None
+            apply_sale([p])
             item["product"] = p
             item["subtotal"] = p["price"] * item["quantity"]
             total += item["subtotal"]
@@ -197,7 +206,8 @@ def get_own_order(order_id):
 def order_detail(order_id):
     order = get_own_order(order_id)
     items = query("SELECT * FROM order_items WHERE order_id = %s", (order_id,))
-    return render_template("cart/order_detail.html", order=order, items=items)
+    just_placed = request.args.get("placed") == "1"      # the confirmation page after checkout
+    return render_template("cart/order_detail.html", order=order, items=items, just_placed=just_placed)
 
 
 @bp.route("/orders/<int:order_id>/cancel", methods=["POST"])
