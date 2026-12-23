@@ -7,10 +7,11 @@ import re
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
-USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,30}$")
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
-PHONE_RE = re.compile(r"^(98|97)\d{8}$")          # Nepali mobile number
-NAME_RE = re.compile(r"^[A-Za-z][A-Za-z .'-]{1,99}$")
+# \Z means the very end of the text ($ would also allow a hidden line break after it)
+USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,30}\Z")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}\Z")
+PHONE_RE = re.compile(r"^(98|97)[0-9]{8}\Z")      # Nepali mobile number, digits 0-9 only
+NAME_RE = re.compile(r"^[A-Za-z][A-Za-z .'-]{1,99}\Z")
 
 
 def password_problems(password):
