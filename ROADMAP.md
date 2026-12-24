@@ -20,7 +20,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [x] Day 11: Set up pytest with a separate test database and a test client fixture
 - [x] Day 12: Tests for input validators
 - [x] Day 13: Tests for registration, login, logout and the brute-force block
-- [ ] Day 14: Tests for the Sentinel order rules (large order, order burst)
+- [x] Day 14: Tests for the Sentinel order rules (large order, order burst)
 
 ## Accounts and security
 - [ ] Day 15: "My account" page showing profile details and last login time and IP
