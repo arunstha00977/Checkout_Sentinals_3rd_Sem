@@ -23,7 +23,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [x] Day 14: Tests for the Sentinel order rules (large order, order burst)
 
 ## Accounts and security
-- [ ] Day 15: "My account" page showing profile details and last login time and IP
+- [x] Day 15: "My account" page showing profile details and last login time and IP
 - [ ] Day 16: Change password (must enter the current password, new one must be strong)
 - [ ] Day 17: Delete my own account (password confirmation required)
 - [ ] Day 18: Login history page for each user (time, IP, success or failure)

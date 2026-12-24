@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<h1>My account</h1>
+<div class="split">
+    <section aria-labelledby="details-heading">
+        <h2 id="details-heading">Your details</h2>
+        <dl class="record">
+            <dt>Username</dt><dd>{{ user.username }}</dd>
+            <dt>Email</dt><dd>{{ user.email }}</dd>
+            <dt>Account</dt><dd><span class="tag tag-{{ user.role }}">{{ user.role }}</span></dd>
+            <dt>Joined</dt><dd>{{ user.created_at.strftime("%Y-%m-%d") }}</dd>
+            <dt>Orders</dt><dd><a href="{{ url_for('orders.my_orders') }}">{{ order_count }} order{{ "" if order_count == 1 else "s" }}</a></dd>
+        </dl>
+    </section>
+    <section class="panel" aria-labelledby="logins-heading">
+        <h2 id="logins-heading">Last logins</h2>
+        <dl class="logins">
+            {% for label, login in (("Latest login", latest_login), ("Login before that", previous_login)) %}
+            <dt>{{ label }}</dt>
+            {% if login %}
+            <dd><time datetime="{{ login.created_at.strftime('%Y-%m-%dT%H:%M') }}">{{ login.created_at.strftime("%Y-%m-%d %H:%M") }}</time><br>from IP address {{ login.ip_address }}</dd>
+            {% else %}
+            <dd>None yet</dd>
+            {% endif %}
+            {% endfor %}
+        </dl>
+        <p class="hint">The latest one is normally you, right now. If you do not recognise a login, someone else may know your password.</p>
+    </section>
+</div>
+{% endblock %}

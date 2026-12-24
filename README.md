@@ -18,6 +18,7 @@ review in the admin panel.
 | My orders | Customers see only their own orders and can cancel pending ones. |
 | Admin panel | Dashboard, product CRUD, order review and status changes, user roles and locking, security alerts. |
 | Sentinel | Blocks brute-force logins, flags very large orders and bursts of orders, logs attempts to open admin pages. |
+| My account | Shows the customer's details and the time and IP address of their last two logins. |
 
 ## CRUD operations
 
@@ -114,6 +115,7 @@ security.py       login_required, admin_required, safe redirects
 sentinel.py       Security monitor: login and order checks, alerts
 validators.py     Server-side input validation
 auth.py           Register, login, logout
+account.py        My account page
 shop.py           Product list and details
 sale.py           Which sale is running, sale prices, countdown
 orders.py         Cart, checkout, my orders

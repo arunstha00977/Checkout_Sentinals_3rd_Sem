@@ -21,11 +21,13 @@ def create_app(config_class=Config):
     db.init_app(app)
     app.before_request(load_logged_in_user)
 
+    import account
     import auth
     import shop
     import admin
     import orders
     app.register_blueprint(auth.bp)
+    app.register_blueprint(account.bp)
     app.register_blueprint(shop.bp)
     app.register_blueprint(admin.bp)
     app.register_blueprint(orders.bp)
