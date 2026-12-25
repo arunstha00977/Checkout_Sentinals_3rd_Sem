@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Security{% endblock %}
+{% block content %}
+<article class="prose">
+    <h1>How the shop protects you</h1>
+    <p class="lead">These checks run on every visit. You do not have to turn anything on.</p>
+    <dl class="record record-wide">
+        <dt>Password guessing</dt><dd>After {{ config.MAX_FAILED_LOGINS }} wrong passwords, logins to that account pause for {{ config.LOGIN_WINDOW_MINUTES }} minutes and an admin is alerted.</dd>
+        <dt>Large orders</dt><dd>Orders above {{ config.LARGE_ORDER_AMOUNT|npr }} are held until a person has reviewed them.</dd>
+        <dt>Rapid orders</dt><dd>More than {{ config.MAX_ORDERS_PER_WINDOW }} orders in {{ config.ORDER_WINDOW_MINUTES }} minutes from one account are held too.</dd>
+        <dt>Your orders</dt><dd>Only you and the shop admins can open them.</dd>
+        <dt>Prices</dt><dd>Always read from our database at checkout, so they cannot be changed in the browser.</dd>
+        <dt>Forms</dt><dd>Each form carries a one-session token, so another website cannot submit it for you.</dd>
+    </dl>
+    <h2>Found a problem?</h2>
+    <p>Please <a href="{{ url_for('pages.contact') }}">tell us</a> what you saw and how to repeat it.</p>
+</article>
+{% endblock %}

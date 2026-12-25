@@ -27,6 +27,31 @@
     </div>
 </section>
 
+{% if sale %}
+<div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+        {% for _ in range(2) %}
+        <p>{% for p in deals * (2 if deals|length < 5 else 1) %}<span>{{ p.name }} <b>{{ p.percent_off }}% off</b></span>{% endfor %}</p>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if categories %}
+<section class="wrap section section-tight" aria-labelledby="categories-heading">
+    <h2 class="big-heading" id="categories-heading">What do you want to protect?</h2>
+    <ul class="category-tiles">
+        {% for c in categories %}
+        <li><a href="{{ url_for('shop.products', category=c.id) }}">
+            <img src="{{ product_image_url(c) }}" alt="" width="1000" height="1000" loading="lazy">
+            <span class="category-name">{{ c.name }}</span>
+            <span class="category-text">{{ c.description }}</span>
+        </a></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
 {% if featured %}
 <section class="wrap section" aria-labelledby="featured-heading">
     <div class="section-head">
@@ -69,6 +94,10 @@
         </details>
         {% endif %}
         <details>
+            <summary>Do I need an account?</summary>
+            <p>Only to check out. You can fill your cart first, and it stays with you when you log in or register.</p>
+        </details>
+        <details>
             <summary>How can I pay?</summary>
             <p>Cash on delivery. eSewa and Khalti are listed at checkout as demo options.</p>
         </details>
@@ -80,6 +109,7 @@
             <summary>Why is my order marked as flagged?</summary>
             <p>Very large orders, or several orders placed within a few minutes, are held for a quick check. The status changes once someone has reviewed it.</p>
         </details>
+        <p class="faq-more">Something else? <a href="{{ url_for('pages.contact') }}">Send us a message</a></p>
     </div>
 </section>
 {% endblock %}

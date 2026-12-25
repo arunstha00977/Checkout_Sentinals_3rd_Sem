@@ -8,13 +8,14 @@
 </div>
 <div class="table-wrap">
 <table>
-    <thead><tr><th>ID</th><th>Image</th><th>Name</th><th class="num">Price (NPR)</th><th class="num">Sale price</th><th class="num">Stock</th><th>Actions</th></tr></thead>
+    <thead><tr><th>ID</th><th>Image</th><th>Name</th><th>Category</th><th class="num">Price (NPR)</th><th class="num">Sale price</th><th class="num">Stock</th><th>Actions</th></tr></thead>
     <tbody>
     {% for p in products %}
         <tr>
             <td>{{ p.id }}</td>
             <td><img class="thumb" src="{{ product_image_url(p) }}" alt="" width="48" height="48"></td>
-            <td>{{ p.name }}</td>
+            <td><a href="{{ url_for('shop.product_detail', product_id=p.id) }}">{{ p.name }}</a></td>
+            <td>{{ p.category_name or "-" }}</td>
             <td class="num">{{ "{:,.2f}".format(p.price) }}</td>
             <td class="num">{{ "{:,.2f}".format(p.sale_price) if p.sale_price is not none else "-" }}</td>
             <td class="num">{{ p.stock }}</td>
@@ -28,7 +29,7 @@
             </div></td>
         </tr>
     {% else %}
-        <tr><td colspan="7">No products yet.</td></tr>
+        <tr><td colspan="8">No products yet.</td></tr>
     {% endfor %}
     </tbody>
 </table>

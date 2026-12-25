@@ -10,9 +10,9 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [x] Day 4: New homepage: featured products row, "how we keep you safe" section, one clear call to action
 - [x] Day 5: Plain-language pass: friendly wording for every message, rename admin "Sentinel alerts" to "Security alerts"
 - [x] Day 6: Checkout progress steps (Cart, Details, Done) as an ordered list (<ol>) and an order confirmation page
-- [ ] Day 7: Live password rules checklist on register (tick each rule as it is met)
+- [x] Day 7: Live password rules checklist on register (tick each rule as it is met)
 - [x] Day 8: Mobile navigation menu toggle
-- [ ] Day 9: Footer with About, Privacy, Security and Contact pages (semantic HTML)
+- [x] Day 9: Footer with About, Privacy, Security and Contact pages (semantic HTML)
 - [ ] Day 10: Accessibility pass: skip link, focus styles, aria labels, colour contrast
 - [x] Extra (22 Dec): full redesign, new product pictures, and sale events with a countdown, sale prices and admin CRUD
 
@@ -37,14 +37,14 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [ ] Day 26: Log security events to a rotating log file
 
 ## Shop features
-- [ ] Day 27: Add to cart without reloading (Fetch API with async/await, try/catch and response status checks), with an "Added" message and live cart count
-- [ ] Day 28: Live product search using the Fetch API and a JSON endpoint
-- [ ] Day 29: Product categories table with admin CRUD
-- [ ] Day 30: Filter the shop by category
+- [x] Day 27: Add to cart without reloading (Fetch API with async/await, try/catch and response status checks), with an "Added" message and live cart count
+- [x] Day 28: Live product search using the Fetch API and a JSON endpoint
+- [x] Day 29: Product categories table with admin CRUD
+- [x] Day 30: Filter the shop by category
 - [ ] Day 31: Coupon codes table with admin CRUD and validation
 - [ ] Day 32: Apply coupons at checkout (server-side price calculation)
 - [ ] Day 33: Product reviews: customers post, admins delete, output escaped
-- [ ] Day 34: Contact form that saves messages, with admin inbox (read, mark done, delete)
+- [x] Day 34: Contact form that saves messages, with admin inbox (read, mark done, delete)
 - [ ] Day 35: Dark mode toggle saved in localStorage
 
 ## Admin panel
@@ -52,7 +52,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [ ] Day 37: Pagination and type filter for security alerts
 - [ ] Day 38: Admin product search
 - [ ] Day 39: Order status history (who changed it and when)
-- [ ] Day 40: Low-stock warnings on the admin dashboard
+- [x] Day 40: Low-stock warnings on the admin dashboard
 - [ ] Day 41: Alerts-by-type bar chart on the dashboard (pure CSS)
 - [ ] Day 42: Export security alerts to CSV (admin only)
 
@@ -61,7 +61,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [ ] Day 44: Cart and order tables with <caption> and a <tfoot> totals row, plus mobile-first media queries so tables stay readable on phones
 - [ ] Day 45: Delivery option radio buttons at checkout (standard or express), checked server-side and priced on the server
 - [ ] Day 46: Product page uses <figure>/<figcaption> for the image and an <aside> with related products
-- [ ] Day 47: Custom confirm dialog (modal) replacing the browser confirm(): toggled with classList, closes on Escape (keydown) and Cancel
+- [x] Day 47: Custom confirm dialog (modal) replacing the browser confirm(): toggled with classList, closes on Escape (keydown) and Cancel
 - [ ] Day 48: Live cart subtotal preview in JavaScript using map/reduce, destructuring and template literals (server still calculates the real price)
 - [ ] Day 49: JSON API for "my orders" (/api/orders and /api/orders/<id>) with an ownership check so other users' orders return 404 (IDOR), plus a short note on inspecting it in DevTools
 - [ ] Day 50: Admin dashboard counters loaded with async/await and Promise.all from admin-only JSON endpoints, with a friendly error message if a request fails

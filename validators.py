@@ -110,6 +110,28 @@ def validate_checkout(full_name, phone, address, payment_method):
     return errors
 
 
+def validate_contact(name, email, message):
+    errors = []
+    if not 2 <= len(name or "") <= 100:
+        errors.append("Enter your name.")
+    if not EMAIL_RE.match(email or "") or len(email) > 120:
+        errors.append("Enter a valid email address.")
+    if not 10 <= len(message or "") <= 2000:
+        errors.append("Message must be 10-2000 characters.")
+    return errors
+
+
+def validate_category(name, description):
+    """Return (errors, cleaned_values)."""
+    name, description = (name or "").strip(), (description or "").strip()
+    errors = []
+    if not 2 <= len(name) <= 40:
+        errors.append("Category name must be 2-40 characters.")
+    if len(description) > 120:
+        errors.append("Description must be 120 characters or less.")
+    return errors, {"name": name, "description": description}
+
+
 def parse_quantity(value, maximum=99):
     """Return an int between 1 and maximum, or None if the value is not valid."""
     try:

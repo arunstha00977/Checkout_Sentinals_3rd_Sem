@@ -2,25 +2,60 @@
 {% block title %}Admin{% endblock %}
 {% block content %}
 <h1>Dashboard</h1>
-<dl class="stats">
-    <div class="{{ 'needs-action' if stats.open_alerts }}"><dt>Open security alerts</dt><dd>{{ stats.open_alerts }}</dd></div>
-    <div class="{{ 'needs-action' if stats.flagged }}"><dt>Flagged orders</dt><dd>{{ stats.flagged }}</dd></div>
-    <div><dt>Failed logins (24h)</dt><dd>{{ stats.failed_logins }}</dd></div>
-    <div><dt>Orders</dt><dd>{{ stats.orders }}</dd></div>
-    <div><dt>Products</dt><dd>{{ stats.products }}</dd></div>
-    <div><dt>Users</dt><dd>{{ stats.users }}</dd></div>
-</dl>
-
-<h2>Latest open alerts</h2>
-{% if recent_alerts %}
-<ul class="alert-list">
-    {% for a in recent_alerts %}
-    <li><span class="tag tag-{{ a.severity }}">{{ a.severity }}</span>
-        <a href="{{ url_for('admin.alert_detail', alert_id=a.id) }}">{{ a.description }}</a>
-        <time class="hint" datetime="{{ a.created_at.isoformat() }}">{{ a.created_at.strftime("%Y-%m-%d %H:%M") }}</time></li>
+<ul class="stats">
+    {% for value, label, link, urgent in (
+        (stats.open_alerts, "Open security alerts", url_for("admin.alerts"), true),
+        (stats.flagged, "Flagged orders", url_for("admin.orders"), true),
+        (stats.messages, "New messages", url_for("admin.messages"), true),
+        (stats.low_stock, "Products low on stock", url_for("admin.products"), false),
+        (stats.orders, "Orders", url_for("admin.orders"), false),
+        (stats.users, "Users", url_for("admin.users"), false)) %}
+    <li {% if urgent and value %}class="needs-action"{% endif %}><a href="{{ link }}"><strong>{{ value }}</strong> <span>{{ label }}</span></a></li>
     {% endfor %}
 </ul>
-{% else %}
-<p class="hint">No open alerts.</p>
-{% endif %}
+
+<section class="chart" aria-labelledby="chart-heading">
+    <div class="section-head">
+        <h2 id="chart-heading">Orders, last 7 days</h2>
+        <p>{{ days|sum(attribute="total")|npr }} from {{ days|sum(attribute="orders") }} orders</p>
+    </div>
+    <ol class="bars">
+        {% for d in days %}
+        <li>
+            <span class="bar-value">{{ "{:,.0f}".format(d.total) if d.total else "" }}</span>
+            <svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="{{ 100 - d.percent }}" width="10" height="{{ d.percent }}"/></svg>
+            <span class="bar-day">{{ d.day.strftime("%a") }}</span>
+        </li>
+        {% endfor %}
+    </ol>
+</section>
+
+<div class="dash-columns">
+<section>
+    <h2>Latest open alerts</h2>
+    {% if recent_alerts %}
+    <ul class="alert-list">
+        {% for a in recent_alerts %}
+        <li><span class="tag tag-{{ a.severity }}">{{ a.severity }}</span>
+            <a href="{{ url_for('admin.alert_detail', alert_id=a.id) }}">{{ a.description }}</a></li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="hint">No open alerts. {{ stats.failed_logins }} failed logins in the last 24 hours.</p>
+    {% endif %}
+</section>
+<section>
+    <h2>Latest orders</h2>
+    {% if recent_orders %}
+    <ul class="alert-list">
+        {% for o in recent_orders %}
+        <li class="order-line"><a href="{{ url_for('admin.order_detail', order_id=o.id) }}">#{{ o.id }} {{ o.username }}</a>
+            <span>{{ o.total|npr }}</span> <span class="tag tag-{{ o.status }}">{{ o.status }}</span></li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="hint">No orders yet.</p>
+    {% endif %}
+</section>
+</div>
 {% endblock %}

@@ -21,7 +21,7 @@
         <p class="product-text">{{ p.description or "" }}</p>
         {{ price(p) }}
         {% if p.stock > 0 %}
-        <form method="post" action="{{ url_for('orders.cart_add', product_id=p.id) }}">
+        <form method="post" action="{{ url_for('orders.cart_add', product_id=p.id) }}" data-cart-add>
             {{ csrf() }}
             <input type="hidden" name="quantity" value="1">
             <button class="btn btn-outline" type="submit" aria-label="Add {{ p.name }} to cart">Add to cart</button>
