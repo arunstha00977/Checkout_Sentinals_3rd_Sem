@@ -284,6 +284,7 @@ input.invalid, textarea.invalid { border-color: var(--red); }
 .record dt, .record dd { padding-block: var(--space-3); border-top: 1px solid var(--line); }
 .record dt { color: var(--muted); }
 
+.account-action { margin-top: var(--space-5); }
 .logins dt { font-weight: 600; }
 .logins dd { margin-bottom: var(--space-4); font-variant-numeric: tabular-nums; }
 

@@ -42,6 +42,16 @@ def validate_registration(username, email, password, confirm):
     return errors
 
 
+def validate_password_change(current, password, confirm):
+    """Check the new password. The route has already checked that the current one is right."""
+    errors = password_problems(password or "")
+    if password == current:
+        errors.append("Your new password must be different from the current one.")
+    if password != confirm:
+        errors.append("Passwords do not match.")
+    return errors
+
+
 def validate_product(name, description, price, stock, sale_price=""):
     """Return (errors, cleaned_values)."""
     errors = []

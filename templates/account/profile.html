@@ -12,6 +12,7 @@
             <dt>Joined</dt><dd>{{ user.created_at.strftime("%Y-%m-%d") }}</dd>
             <dt>Orders</dt><dd><a href="{{ url_for('orders.my_orders') }}">{{ order_count }} order{{ "" if order_count == 1 else "s" }}</a></dd>
         </dl>
+        <a class="btn btn-outline account-action" href="{{ url_for('account.change_password') }}">Change password</a>
     </section>
     <section class="panel" aria-labelledby="logins-heading">
         <h2 id="logins-heading">Last logins</h2>

@@ -8,6 +8,7 @@ const rules = {
     email: (v) => /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v) || "Enter a valid email address.",
     password: (v) => passwordProblems(v).length === 0 || passwordProblems(v)[0],
     confirm: (v, form) => v === form.password.value || "Passwords do not match.",
+    current_password: (v) => v !== "" || "Enter your current password.",
     full_name: (v) => /^[A-Za-z][A-Za-z .'-]{1,99}$/.test(v) || "Enter your full name (letters only).",
     phone: (v) => /^(98|97)\d{8}$/.test(v) || "10 digits starting with 98 or 97.",
     address: (v) => (v.length >= 10 && v.length <= 255) || "Address must be 10-255 characters.",
@@ -20,6 +21,7 @@ const rules = {
 // Which fields to check on which form (the form's data-validate attribute)
 const formFields = {
     register: ["username", "email", "password", "confirm"],
+    change_password: ["current_password", "password", "confirm"],
     login: [],
     checkout: ["full_name", "phone", "address"],
     product: ["name", "price", "sale_price", "stock"],
