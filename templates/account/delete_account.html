@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Delete my account{% endblock %}
+{% block content %}
+<section class="form-card">
+    <h1>Delete my account</h1>
+    {% if blocker %}
+    <p class="flash flash-warning">{{ blocker }}</p>
+    <p><a href="{{ url_for('orders.my_orders') }}">See my orders</a></p>
+    {% else %}
+    <p>This deletes your account, your details and your order history. It cannot be undone.</p>
+    <div class="form-group">
+        <p class="hint">We keep the record of login attempts and security alerts, because the shop needs them to spot attacks.</p>
+    </div>
+    <form method="post" novalidate data-validate="delete_account">
+        {{ csrf() }}
+        <div class="form-group">
+            <label for="current_password">Enter your password to confirm</label>
+            <input type="password" id="current_password" name="current_password" required autocomplete="current-password">
+        </div>
+        <button class="btn btn-large btn-block btn-danger" type="submit">Delete my account</button>
+    </form>
+    {% endif %}
+    <p class="form-foot"><a href="{{ url_for('account.profile') }}">Back to my account</a></p>
+</section>
+{% endblock %}

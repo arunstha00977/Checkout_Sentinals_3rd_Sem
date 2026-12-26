@@ -25,7 +25,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 ## Accounts and security
 - [x] Day 15: "My account" page showing profile details and last login time and IP
 - [x] Day 16: Change password (must enter the current password, new one must be strong)
-- [ ] Day 17: Delete my own account (password confirmation required)
+- [x] Day 17: Delete my own account (password confirmation required)
 - [ ] Day 18: Login history page for each user (time, IP, success or failure)
 - [ ] Day 19: Sentinel rule: many failed logins from one IP across different usernames
 - [ ] Day 20: Limit registrations per IP to slow down bot sign-ups

@@ -1,5 +1,5 @@
-"""My account: the logged-in customer's own details, last logins and password."""
-from flask import Blueprint, flash, g, redirect, render_template, request, url_for
+"""My account: the logged-in customer's own details, last logins, password and deletion."""
+from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import sentinel
@@ -34,6 +34,22 @@ def profile():
     )
 
 
+def check_current_password(password):
+    """Return None if the password is right, or (message, status code) if it is not.
+
+    Wrong guesses here count as failed logins, so someone who finds this computer
+    still logged in cannot keep guessing the current password.
+    """
+    if sentinel.is_login_blocked(g.user["username"]):
+        return ("Too many wrong passwords. For your safety, please wait a few minutes "
+                "and try again."), 429
+    user = query("SELECT password_hash FROM users WHERE id = %s", (g.user["id"],), one=True)
+    if not check_password_hash(user["password_hash"], password):
+        sentinel.record_login(g.user["username"], False, g.user["id"])
+        return "Your current password is not correct.", 200
+    return None
+
+
 @bp.route("/password", methods=["GET", "POST"])
 @login_required
 def change_password():
@@ -42,18 +58,11 @@ def change_password():
         password = request.form.get("password", "")
         confirm = request.form.get("confirm", "")
 
-        # Wrong guesses here count as failed logins, so someone who finds this computer
-        # still logged in cannot keep guessing the current password
-        if sentinel.is_login_blocked(g.user["username"]):
-            flash("Too many wrong passwords. For your safety, please wait a few minutes "
-                  "and try again.", "danger")
-            return render_template("account/change_password.html"), 429
-
-        user = query("SELECT password_hash FROM users WHERE id = %s", (g.user["id"],), one=True)
-        if not check_password_hash(user["password_hash"], current):
-            sentinel.record_login(g.user["username"], False, g.user["id"])
-            flash("Your current password is not correct.", "danger")
-            return render_template("account/change_password.html")
+        problem = check_current_password(current)
+        if problem:
+            message, status = problem
+            flash(message, "danger")
+            return render_template("account/change_password.html"), status
 
         errors = validate_password_change(current, password, confirm)
         if errors:
@@ -65,3 +74,37 @@ def change_password():
             flash("Your password has been changed.", "success")
             return redirect(url_for("account.profile"))
     return render_template("account/change_password.html")
+
+
+def delete_blocker():
+    """Return the reason this account cannot be deleted yet, or None if it can."""
+    if g.user["role"] == "admin":
+        admins = query("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND is_locked = FALSE", one=True)["n"]
+        if admins <= 1:
+            return "You are the only admin. Make someone else an admin before you delete this account."
+    # Deleting a user also deletes their orders, so nothing may be waiting to be shipped
+    active = query("SELECT COUNT(*) AS n FROM orders WHERE user_id = %s AND status IN ('pending', 'flagged')",
+                   (g.user["id"],), one=True)["n"]
+    if active:
+        return "You have an order that has not been shipped yet. Cancel it, or wait until it is shipped."
+    return None
+
+
+@bp.route("/delete", methods=["GET", "POST"])
+@login_required
+def delete_account():
+    blocker = delete_blocker()
+    status = 200
+    if request.method == "POST" and not blocker:      # the page itself shows the blocker
+        problem = check_current_password(request.form.get("current_password", ""))
+        if problem:
+            message, status = problem
+            flash(message, "danger")
+        else:
+            # The id comes from the session, so nobody can delete another person's account.
+            # Their orders go too (ON DELETE CASCADE). Security alerts stay for the admins.
+            execute("DELETE FROM users WHERE id = %s", (g.user["id"],))
+            session.clear()
+            flash("Your account has been deleted.", "info")
+            return redirect(url_for("index"))
+    return render_template("account/delete_account.html", blocker=blocker), status

@@ -22,6 +22,7 @@ const rules = {
 const formFields = {
     register: ["username", "email", "password", "confirm"],
     change_password: ["current_password", "password", "confirm"],
+    delete_account: ["current_password"],
     login: [],
     checkout: ["full_name", "phone", "address"],
     product: ["name", "price", "sale_price", "stock"],

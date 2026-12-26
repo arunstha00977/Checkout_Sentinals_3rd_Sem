@@ -20,6 +20,7 @@ review in the admin panel.
 | Sentinel | Blocks brute-force logins, flags very large orders and bursts of orders, logs attempts to open admin pages. |
 | My account | Shows the customer's details and the time and IP address of their last two logins. |
 | Change password | Asks for the current password first. Wrong guesses count towards the login block. |
+| Delete my account | Asks for the password. Not possible while an order is still waiting to be shipped, or for the only admin. |
 
 ## CRUD operations
 
@@ -29,7 +30,7 @@ review in the admin panel.
 | Sales (admin) | Add sale with start and end time | Homepage and admin list | Edit name, text or dates | Delete sale |
 | Security alerts (admin) | Sentinel raises them, or admin reports an incident | Alerts list and detail | Change status, severity, notes | Delete alert |
 | Orders | Checkout | My orders, admin orders | Admin changes status, customer cancels | Removed with the user |
-| Users | Register, `create-admin` command | Admin users list | Admin changes role or locks account | Admin deletes user |
+| Users | Register, `create-admin` command | Admin users list | Admin changes role or locks account | Admin deletes user, customer deletes own account |
 
 ## Security features
 
@@ -116,7 +117,7 @@ security.py       login_required, admin_required, safe redirects
 sentinel.py       Security monitor: login and order checks, alerts
 validators.py     Server-side input validation
 auth.py           Register, login, logout
-account.py        My account page and change password
+account.py        My account page, change password, delete account
 shop.py           Product list and details
 sale.py           Which sale is running, sale prices, countdown
 orders.py         Cart, checkout, my orders
