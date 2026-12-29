@@ -7,12 +7,13 @@
     <dl class="record record-wide">
         <dt>Your account</dt><dd>Username, email address and a hash of your password. The password itself is never saved.</dd>
         <dt>Your orders</dt><dd>Name, mobile number, shipping address, payment method and the items you bought.</dd>
-        <dt>Login attempts</dt><dd>Username, IP address, time and whether it worked. This is how we stop password guessing.</dd>
+        <dt>Login attempts</dt><dd>Username, IP address, time and whether it worked. You can see yours in your <a href="{{ url_for('account.login_history') }}">login history</a>.</dd>
+        <dt>New accounts</dt><dd>The IP address and time of each sign-up, but not which account it was. This slows down bots.</dd>
         <dt>Contact messages</dt><dd>Your name, email address, message and IP address.</dd>
         <dt>Cookies</dt><dd>One session cookie. It keeps you logged in and remembers your cart. There are no tracking cookies.</dd>
         <dt>Card details</dt><dd>None. We never ask for card numbers.</dd>
     </dl>
     <h2>Seeing or deleting your data</h2>
-    <p><a href="{{ url_for('pages.contact') }}">Send us a message</a> from the email address on your account. Deleting an account also deletes its orders.</p>
+    <p><a href="{{ url_for('account.profile') }}">My account</a> shows your details and lets you <a href="{{ url_for('account.delete_account') }}">delete your account</a>. That also deletes your orders. We keep login attempts and security alerts, because the shop needs them to spot attacks.</p>
 </article>
 {% endblock %}

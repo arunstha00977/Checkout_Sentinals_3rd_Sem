@@ -90,8 +90,8 @@ document.querySelectorAll("form[data-validate]").forEach((form) => {
     });
 });
 
-// ----- Password rules on the register page: each rule is ticked as it is met -----
-const passwordInput = document.querySelector('form[data-validate="register"] #password');
+// ----- Password rules on the register and change password pages: each rule is ticked as it is met -----
+const passwordInput = document.getElementById("password");
 const ruleItems = document.querySelectorAll("#password-rules li");
 if (passwordInput && ruleItems.length) {
     const met = {

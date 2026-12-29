@@ -6,6 +6,8 @@
     <p class="lead">These checks run on every visit. You do not have to turn anything on.</p>
     <dl class="record record-wide">
         <dt>Password guessing</dt><dd>After {{ config.MAX_FAILED_LOGINS }} wrong passwords, logins to that account pause for {{ config.LOGIN_WINDOW_MINUTES }} minutes and an admin is alerted.</dd>
+        <dt>Many usernames</dt><dd>If logins to {{ config.MAX_FAILED_USERNAMES_PER_IP }} different usernames fail from one network, that network is paused too.</dd>
+        <dt>Fake accounts</dt><dd>One network can create {{ config.MAX_REGISTRATIONS_PER_IP }} accounts in {{ config.REGISTRATION_WINDOW_MINUTES }} minutes.</dd>
         <dt>Large orders</dt><dd>Orders above {{ config.LARGE_ORDER_AMOUNT|npr }} are held until a person has reviewed them.</dd>
         <dt>Rapid orders</dt><dd>More than {{ config.MAX_ORDERS_PER_WINDOW }} orders in {{ config.ORDER_WINDOW_MINUTES }} minutes from one account are held too.</dd>
         <dt>Your orders</dt><dd>Only you and the shop admins can open them.</dd>
