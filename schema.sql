@@ -80,13 +80,23 @@ CREATE TABLE IF NOT EXISTS login_attempts (
     ip_address VARCHAR(45) NOT NULL,
     success    BOOLEAN NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_attempts_user_time (username, created_at)
+    INDEX idx_attempts_user_time (username, created_at),
+    INDEX idx_attempts_ip_time (ip_address, created_at)
+);
+
+-- Every new account is counted per IP address so bots cannot create lots of accounts.
+-- Kept apart from users, so deleting an account does not reset the count
+CREATE TABLE IF NOT EXISTS registrations (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    ip_address VARCHAR(45) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_registrations_ip_time (ip_address, created_at)
 );
 
 -- Security alerts raised by the Sentinel (or added by an admin)
 CREATE TABLE IF NOT EXISTS security_alerts (
     id          INT AUTO_INCREMENT PRIMARY KEY,
-    alert_type  ENUM('brute_force', 'large_order', 'order_burst', 'access_denied', 'manual') NOT NULL,
+    alert_type  ENUM('brute_force', 'password_spray', 'large_order', 'order_burst', 'access_denied', 'manual') NOT NULL,
     severity    ENUM('low', 'medium', 'high') NOT NULL DEFAULT 'medium',
     description VARCHAR(255) NOT NULL,
     user_id     INT NULL,

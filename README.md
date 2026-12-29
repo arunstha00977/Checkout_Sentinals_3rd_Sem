@@ -19,6 +19,10 @@ review in the admin panel.
 | Information pages | About, Privacy, Security, and a contact form that saves messages. |
 | Admin panel | Dashboard with a 7-day order chart, product, category and sale CRUD, contact inbox, order review and status changes, user roles and locking, security alerts. |
 | Sentinel | Blocks brute-force logins, flags very large orders and bursts of orders, logs attempts to open admin pages. |
+| My account | Shows the customer's details and the time and IP address of their last two logins. |
+| Change password | Asks for the current password first. Wrong guesses count towards the login block. |
+| Login history | Shows the customer's newest 50 login attempts: time, IP address, and success or wrong password. |
+| Delete my account | Asks for the password. Not possible while an order is still waiting to be shipped, or for the only admin. |
 
 ## CRUD operations
 
@@ -30,7 +34,7 @@ review in the admin panel.
 | Sales (admin) | Add sale with start and end time | Homepage and admin list | Edit name, text or dates | Delete sale |
 | Security alerts (admin) | Sentinel raises them, or admin reports an incident | Alerts list and detail | Change status, severity, notes | Delete alert |
 | Orders | Checkout | My orders, admin orders | Admin changes status, customer cancels | Removed with the user |
-| Users | Register, `create-admin` command | Admin users list | Admin changes role or locks account | Admin deletes user |
+| Users | Register, `create-admin` command | Admin users list | Admin changes role or locks account | Admin deletes user, customer deletes own account |
 
 ## Security features
 
@@ -39,6 +43,8 @@ review in the admin panel.
 | Stolen password database | Passwords hashed with Werkzeug (`generate_password_hash`) | `auth.py` |
 | Weak passwords | Length, upper, lower, number and symbol required | `validators.py`, `static/js/main.js` |
 | Brute-force login | 5 failed attempts in 15 minutes blocks that username and raises a HIGH alert | `sentinel.py` |
+| Password spraying (one password tried on many accounts) | Failed logins for 5 different usernames from one IP address in 15 minutes block logins from that address and raise a HIGH alert | `sentinel.py` |
+| Bot sign-ups | One IP address can create 5 accounts an hour, then registration is refused (error 429) | `sentinel.py`, `auth.py` |
 | Username guessing | Same "Invalid username or password" message for every failure | `auth.py` |
 | SQL injection | Every query uses `%s` placeholders | `db.py` and all routes |
 | Cross-site scripting (XSS) | Jinja2 auto-escaping, `textContent` in JavaScript, Content Security Policy | templates, `app.py` |
@@ -79,6 +85,8 @@ mysql -u root -p < schema.sql
 # mysql -u root -p < migrations/001_add_product_image.sql   (skip any file you have already run)
 # mysql -u root -p < migrations/002_add_sales.sql
 # mysql -u root -p < migrations/003_add_categories_and_messages.sql
+# mysql -u root -p < migrations/004_add_password_spray_alert.sql
+# mysql -u root -p < migrations/005_add_registrations.sql
 
 # 4. Settings: copy .env.example to .env and fill in your MySQL password and a secret key
 copy .env.example .env         # Windows  (cp on macOS / Linux)
@@ -94,8 +102,21 @@ Open http://127.0.0.1:5000. Register a normal account to shop, and log in as the
 
 ### Try the Sentinel
 - Enter a wrong password 5 times for one username: the login gets blocked and a HIGH alert appears.
+- Enter a wrong password for 5 different usernames: logins from your address are paused and a HIGH alert appears.
 - Place an order over NPR 50,000 (for example 7 encrypted USB drives at the sale price): it is flagged for review.
 - Log in as a customer and open `/admin`: you get "Access denied" and a LOW alert is logged.
+
+### Run the tests
+The tests use **pytest** and their own database, `checkout_sentinels_test`, which is deleted and built
+again from `schema.sql` before every test. Your real `checkout_sentinels` data is never touched.
+The tests log in to MySQL with the same `DB_USER` and `DB_PASSWORD` from your `.env`.
+
+```bash
+python -m pytest            # run every test
+python -m pytest -v         # show each test name
+```
+
+To use a different name for the test database, set `TEST_DB_NAME` in `.env`.
 
 ## Project structure
 
@@ -107,6 +128,7 @@ security.py       login_required, admin_required, safe redirects
 sentinel.py       Security monitor: login and order checks, alerts
 validators.py     Server-side input validation
 auth.py           Register, login, logout
+account.py        My account page, login history, change password, delete account
 shop.py           Product list and details
 pages.py          About, privacy, security and contact pages
 sale.py           Which sale is running, sale prices, countdown
@@ -115,6 +137,7 @@ admin.py          Admin panel: products, categories, sales, orders, users, alert
 uploads.py        Safe product image uploads (type, size and random file name checks)
 schema.sql        Database tables and sample products
 migrations/       SQL changes for databases created with an older schema.sql
+tests/            pytest tests; conftest.py builds the test database and the test client
 templates/        Jinja2 HTML templates
 static/css/       Responsive stylesheet: design tokens (colours, spacing scale), layout grid, buttons
 static/fonts/     Self-hosted Archivo web font (SIL OFL licence), so the CSP stays self-only

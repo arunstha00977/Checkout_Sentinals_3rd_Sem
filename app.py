@@ -12,20 +12,23 @@ from security import load_logged_in_user
 csrf = CSRFProtect()
 
 
-def create_app():
+def create_app(config_class=Config):
+    """Build the Flask app. Tests pass TestConfig so they use a separate database."""
     app = Flask(__name__)
-    app.config.from_object(Config)
+    app.config.from_object(config_class)
 
     csrf.init_app(app)   # every POST form must carry a valid CSRF token
     db.init_app(app)
     app.before_request(load_logged_in_user)
 
+    import account
     import auth
     import shop
     import admin
     import orders
     import pages
     app.register_blueprint(auth.bp)
+    app.register_blueprint(account.bp)
     app.register_blueprint(shop.bp)
     app.register_blueprint(admin.bp)
     app.register_blueprint(orders.bp)

@@ -33,6 +33,17 @@ class Config:
     # Sentinel rules
     MAX_FAILED_LOGINS = 5                 # failed logins before the account is blocked
     LOGIN_WINDOW_MINUTES = 15             # ...within this many minutes
+    MAX_FAILED_USERNAMES_PER_IP = 5       # different usernames failing from one IP (same window) before it is blocked
+    MAX_REGISTRATIONS_PER_IP = 5          # new accounts allowed from one IP address
+    REGISTRATION_WINDOW_MINUTES = 60      # ...within this many minutes
     LARGE_ORDER_AMOUNT = 50000            # NPR; orders above this are flagged
     MAX_ORDERS_PER_WINDOW = 3             # more orders than this...
     ORDER_WINDOW_MINUTES = 10             # ...within this many minutes are flagged
+
+
+class TestConfig(Config):
+    """Settings used by pytest. Tests run against their own database so real data is never touched."""
+    TESTING = True
+    SECRET_KEY = "test-secret-key"
+    DB_NAME = os.environ.get("TEST_DB_NAME", "checkout_sentinels_test")
+    WTF_CSRF_ENABLED = False              # tests post forms directly; one test switches it back on

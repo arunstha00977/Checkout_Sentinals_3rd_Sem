@@ -22,6 +22,10 @@ def register():
         confirm = request.form.get("confirm", "")
         form = {"username": username, "email": email}
 
+        if sentinel.is_registration_blocked():
+            flash("Too many accounts were created from your network. Please try again later.", "danger")
+            return render_template("auth/register.html", form=form), 429
+
         errors = validate_registration(username, email, password, confirm)
         if not errors and query("SELECT id FROM users WHERE username = %s OR email = %s",
                                 (username, email), one=True):
@@ -35,6 +39,7 @@ def register():
                 "INSERT INTO users (username, email, password_hash) VALUES (%s, %s, %s)",
                 (username, email, generate_password_hash(password)),
             )
+            sentinel.record_registration()
             flash("Your account is ready. Please log in.", "success")
             return redirect(url_for("auth.login"))
     return render_template("auth/register.html", form=form)
@@ -48,6 +53,11 @@ def login():
     if request.method == "POST":
         username = request.form.get("username", "").strip()[:30]
         password = request.form.get("password", "")
+
+        if sentinel.is_ip_blocked():
+            flash("Too many failed logins from your network. For everyone's safety, please wait "
+                  "a few minutes and try again.", "danger")
+            return render_template("auth/login.html", username=username), 429
 
         if sentinel.is_login_blocked(username):
             flash("Too many wrong passwords. For your safety, this account is paused "
