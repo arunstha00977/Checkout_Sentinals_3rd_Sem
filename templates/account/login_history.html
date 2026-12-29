@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Login history{% endblock %}
+{% block content %}
+<h1>Login history</h1>
+<p>The last {{ limit }} attempts to log in to your account, newest first. If you see a login that was not you, <a href="{{ url_for('account.change_password') }}">change your password</a>.</p>
+<div class="table-wrap">
+<table>
+    <thead><tr><th scope="col">Time</th><th scope="col">IP address</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+    {% for a in attempts %}
+        <tr>
+            <td><time datetime="{{ a.created_at.strftime('%Y-%m-%dT%H:%M') }}">{{ a.created_at.strftime("%Y-%m-%d %H:%M") }}</time></td>
+            <td>{{ a.ip_address }}</td>
+            <td><span class="tag tag-{{ 'success' if a.success else 'failed' }}">{{ "Success" if a.success else "Wrong password" }}</span></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="3">No logins yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+<p><a href="{{ url_for('account.profile') }}">Back to my account</a></p>
+{% endblock %}

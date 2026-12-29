@@ -28,6 +28,7 @@
             {% endfor %}
         </dl>
         <p class="hint">The latest one is normally you, right now. If you do not recognise a login, someone else may know your password.</p>
+        <p class="hint"><a href="{{ url_for('account.login_history') }}">See your full login history</a></p>
     </section>
 </div>
 {% endblock %}

@@ -310,9 +310,9 @@ td .thumb { min-width: 48px; }
 
 /* ----- Status labels ----- */
 .tag { display: inline-block; padding: .1rem .5rem; border-radius: 2px; font-size: .8125rem; font-weight: 600; text-transform: capitalize; background: var(--tile); color: var(--ink); vertical-align: middle; letter-spacing: 0; }
-.tag-high, .tag-flagged, .tag-open, .tag-locked { background: var(--red); color: var(--paper); }
+.tag-high, .tag-flagged, .tag-open, .tag-locked, .tag-failed { background: var(--red); color: var(--paper); }
 .tag-medium, .tag-pending, .tag-scheduled { background: var(--amber); }
-.tag-shipped, .tag-resolved, .tag-active, .tag-running { background: var(--green); color: var(--paper); }
+.tag-shipped, .tag-resolved, .tag-active, .tag-running, .tag-success { background: var(--green); color: var(--paper); }
 .tag-admin { background: var(--ink); color: var(--paper); }
 
 /* ----- Admin ----- */

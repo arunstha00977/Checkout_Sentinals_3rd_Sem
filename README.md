@@ -20,6 +20,7 @@ review in the admin panel.
 | Sentinel | Blocks brute-force logins, flags very large orders and bursts of orders, logs attempts to open admin pages. |
 | My account | Shows the customer's details and the time and IP address of their last two logins. |
 | Change password | Asks for the current password first. Wrong guesses count towards the login block. |
+| Login history | Shows the customer's newest 50 login attempts: time, IP address, and success or wrong password. |
 | Delete my account | Asks for the password. Not possible while an order is still waiting to be shipped, or for the only admin. |
 
 ## CRUD operations
@@ -119,7 +120,7 @@ security.py       login_required, admin_required, safe redirects
 sentinel.py       Security monitor: login and order checks, alerts
 validators.py     Server-side input validation
 auth.py           Register, login, logout
-account.py        My account page, change password, delete account
+account.py        My account page, login history, change password, delete account
 shop.py           Product list and details
 sale.py           Which sale is running, sale prices, countdown
 orders.py         Cart, checkout, my orders

@@ -1,4 +1,4 @@
-"""My account: the logged-in customer's own details, last logins, password and deletion."""
+"""My account: the logged-in customer's own details, login history, password and deletion."""
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -8,6 +8,8 @@ from security import login_required
 from validators import validate_password_change
 
 bp = Blueprint("account", __name__, url_prefix="/account")
+
+LOGIN_HISTORY_LIMIT = 50      # how many attempts the login history page shows
 
 
 @bp.route("/")
@@ -32,6 +34,20 @@ def profile():
         latest_login=logins[0] if logins else None,
         previous_login=logins[1] if len(logins) > 1 else None,
     )
+
+
+@bp.route("/logins")
+@login_required
+def login_history():
+    # Same rules as on the account page: only this user, and nothing from before the account existed
+    user = query("SELECT username, created_at FROM users WHERE id = %s", (g.user["id"],), one=True)
+    attempts = query(
+        """SELECT ip_address, success, created_at FROM login_attempts
+           WHERE username = %s AND created_at >= %s
+           ORDER BY id DESC LIMIT %s""",
+        (user["username"], user["created_at"], LOGIN_HISTORY_LIMIT),
+    )
+    return render_template("account/login_history.html", attempts=attempts, limit=LOGIN_HISTORY_LIMIT)
 
 
 def check_current_password(password):
