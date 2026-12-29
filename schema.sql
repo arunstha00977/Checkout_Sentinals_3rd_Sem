@@ -74,6 +74,15 @@ CREATE TABLE IF NOT EXISTS login_attempts (
     INDEX idx_attempts_user_time (username, created_at)
 );
 
+-- Every new account is counted per IP address so bots cannot create lots of accounts.
+-- Kept apart from users, so deleting an account does not reset the count
+CREATE TABLE IF NOT EXISTS registrations (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    ip_address VARCHAR(45) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_registrations_ip_time (ip_address, created_at)
+);
+
 -- Security alerts raised by the Sentinel (or added by an admin)
 CREATE TABLE IF NOT EXISTS security_alerts (
     id          INT AUTO_INCREMENT PRIMARY KEY,

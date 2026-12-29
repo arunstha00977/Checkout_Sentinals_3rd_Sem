@@ -3,6 +3,8 @@
 Rules (limits are set in config.py):
   * Brute force  - too many failed logins for one username in a short time blocks that
                    username for a while and raises a HIGH alert.
+  * Bot sign-ups - too many new accounts from one IP address stops that address from
+                   registering more for a while.
   * Large order  - an order above LARGE_ORDER_AMOUNT is flagged (MEDIUM alert).
   * Order burst  - too many orders from one account in a few minutes is flagged (HIGH alert).
   * Access denied - a logged-in customer trying to open an admin page raises a LOW alert.
@@ -56,6 +58,23 @@ def record_login(username, success, user_id=None):
                 f"{current_app.config['LOGIN_WINDOW_MINUTES']} minutes. Login temporarily blocked.",
                 user_id=user_id,
             )
+
+
+# ---------- Registrations ----------
+
+def is_registration_blocked():
+    """True if this visitor's IP address has already created too many accounts recently."""
+    row = query(
+        """SELECT COUNT(*) AS n FROM registrations
+           WHERE ip_address = %s AND created_at > NOW() - INTERVAL %s MINUTE""",
+        (client_ip(), current_app.config["REGISTRATION_WINDOW_MINUTES"]),
+        one=True,
+    )
+    return row["n"] >= current_app.config["MAX_REGISTRATIONS_PER_IP"]
+
+
+def record_registration():
+    execute("INSERT INTO registrations (ip_address) VALUES (%s)", (client_ip(),))
 
 
 # ---------- Orders ----------

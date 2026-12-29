@@ -39,6 +39,7 @@ review in the admin panel.
 | Stolen password database | Passwords hashed with Werkzeug (`generate_password_hash`) | `auth.py` |
 | Weak passwords | Length, upper, lower, number and symbol required | `validators.py`, `static/js/main.js` |
 | Brute-force login | 5 failed attempts in 15 minutes blocks that username and raises a HIGH alert | `sentinel.py` |
+| Bot sign-ups | One IP address can create 5 accounts an hour, then registration is refused (error 429) | `sentinel.py`, `auth.py` |
 | Username guessing | Same "Invalid username or password" message for every failure | `auth.py` |
 | SQL injection | Every query uses `%s` placeholders | `db.py` and all routes |
 | Cross-site scripting (XSS) | Jinja2 auto-escaping, `textContent` in JavaScript, Content Security Policy | templates, `app.py` |
@@ -77,6 +78,7 @@ mysql -u root -p < schema.sql
 # Already have the database from an earlier version? Apply new changes instead:
 # mysql -u root -p < migrations/001_add_product_image.sql   (skip any file you have already run)
 # mysql -u root -p < migrations/002_add_sales.sql
+# mysql -u root -p < migrations/005_add_registrations.sql
 
 # 4. Settings: copy .env.example to .env and fill in your MySQL password and a secret key
 copy .env.example .env         # Windows  (cp on macOS / Linux)

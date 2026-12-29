@@ -33,6 +33,8 @@ class Config:
     # Sentinel rules
     MAX_FAILED_LOGINS = 5                 # failed logins before the account is blocked
     LOGIN_WINDOW_MINUTES = 15             # ...within this many minutes
+    MAX_REGISTRATIONS_PER_IP = 5          # new accounts allowed from one IP address
+    REGISTRATION_WINDOW_MINUTES = 60      # ...within this many minutes
     LARGE_ORDER_AMOUNT = 50000            # NPR; orders above this are flagged
     MAX_ORDERS_PER_WINDOW = 3             # more orders than this...
     ORDER_WINDOW_MINUTES = 10             # ...within this many minutes are flagged
