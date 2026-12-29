@@ -40,6 +40,7 @@ review in the admin panel.
 | Stolen password database | Passwords hashed with Werkzeug (`generate_password_hash`) | `auth.py` |
 | Weak passwords | Length, upper, lower, number and symbol required | `validators.py`, `static/js/main.js` |
 | Brute-force login | 5 failed attempts in 15 minutes blocks that username and raises a HIGH alert | `sentinel.py` |
+| Password spraying (one password tried on many accounts) | Failed logins for 5 different usernames from one IP address in 15 minutes block logins from that address and raise a HIGH alert | `sentinel.py` |
 | Bot sign-ups | One IP address can create 5 accounts an hour, then registration is refused (error 429) | `sentinel.py`, `auth.py` |
 | Username guessing | Same "Invalid username or password" message for every failure | `auth.py` |
 | SQL injection | Every query uses `%s` placeholders | `db.py` and all routes |
@@ -79,6 +80,7 @@ mysql -u root -p < schema.sql
 # Already have the database from an earlier version? Apply new changes instead:
 # mysql -u root -p < migrations/001_add_product_image.sql   (skip any file you have already run)
 # mysql -u root -p < migrations/002_add_sales.sql
+# mysql -u root -p < migrations/004_add_password_spray_alert.sql
 # mysql -u root -p < migrations/005_add_registrations.sql
 
 # 4. Settings: copy .env.example to .env and fill in your MySQL password and a secret key
@@ -95,6 +97,7 @@ Open http://127.0.0.1:5000. Register a normal account to shop, and log in as the
 
 ### Try the Sentinel
 - Enter a wrong password 5 times for one username: the login gets blocked and a HIGH alert appears.
+- Enter a wrong password for 5 different usernames: logins from your address are paused and a HIGH alert appears.
 - Place an order over NPR 50,000 (for example 7 encrypted USB drives at the sale price): it is flagged for review.
 - Log in as a customer and open `/admin`: you get "Access denied" and a LOW alert is logged.
 

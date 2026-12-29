@@ -54,6 +54,11 @@ def login():
         username = request.form.get("username", "").strip()[:30]
         password = request.form.get("password", "")
 
+        if sentinel.is_ip_blocked():
+            flash("Too many failed logins from your network. For everyone's safety, please wait "
+                  "a few minutes and try again.", "danger")
+            return render_template("auth/login.html", username=username), 429
+
         if sentinel.is_login_blocked(username):
             flash("Too many wrong passwords. For your safety, this account is paused "
                   "for a few minutes. Please try again later.", "danger")

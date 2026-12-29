@@ -160,7 +160,7 @@ def sale_delete(sale_id):
 
 # ---------- Security alerts CRUD ----------
 
-ALERT_TYPES = ("brute_force", "large_order", "order_burst", "access_denied", "manual")
+ALERT_TYPES = ("brute_force", "password_spray", "large_order", "order_burst", "access_denied", "manual")
 SEVERITIES = ("low", "medium", "high")
 
 
