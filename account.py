@@ -4,6 +4,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import sentinel
 from db import execute, query
+from password_reset import cancel_reset_links
 from security import login_required
 from validators import validate_password_change
 
@@ -87,6 +88,7 @@ def change_password():
         else:
             execute("UPDATE users SET password_hash = %s WHERE id = %s",
                     (generate_password_hash(password), g.user["id"]))
+            cancel_reset_links(g.user["id"])
             flash("Your password has been changed.", "success")
             return redirect(url_for("account.profile"))
     return render_template("account/change_password.html")
