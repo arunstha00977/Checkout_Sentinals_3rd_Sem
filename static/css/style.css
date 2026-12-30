@@ -244,6 +244,8 @@ a:hover { color: var(--red); }
 .form-group label, .choices legend { font-weight: 600; font-size: .9375rem; margin-bottom: var(--space-1); }
 .form-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); column-gap: var(--space-4); }
 .form-foot { margin-top: var(--space-5); }
+.form-foot + .form-foot { margin-top: var(--space-2); }
+.form-card > p + form { margin-top: var(--space-5); }
 
 input, select, textarea {
     font: inherit;

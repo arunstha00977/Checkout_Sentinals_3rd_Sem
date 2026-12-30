@@ -92,7 +92,7 @@ document.querySelectorAll("form[data-validate]").forEach((form) => {
     });
 });
 
-// ----- Password rules on the register and change password pages: each rule is ticked as it is met -----
+// ----- Password rules on every page where a new password is chosen: each rule is ticked as it is met -----
 const passwordInput = document.getElementById("password");
 const ruleItems = document.querySelectorAll("#password-rules li");
 if (passwordInput && ruleItems.length) {

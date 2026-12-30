@@ -49,3 +49,14 @@
     {% endfor %}
 </ol>
 {% endmacro %}
+
+{# main.js ticks each rule as the password in the box above meets it #}
+{% macro password_rules() %}
+<ul class="rules" id="password-rules">
+    <li data-rule="length">At least 8 characters</li>
+    <li data-rule="upper">An uppercase letter</li>
+    <li data-rule="lower">A lowercase letter</li>
+    <li data-rule="number">A number</li>
+    <li data-rule="symbol">A symbol, like ! or @</li>
+</ul>
+{% endmacro %}
