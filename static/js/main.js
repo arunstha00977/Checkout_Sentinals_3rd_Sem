@@ -24,6 +24,8 @@ const rules = {
 // Which fields to check on which form (the form's data-validate attribute)
 const formFields = {
     register: ["username", "email", "password", "confirm"],
+    forgot_password: ["email"],
+    reset_password: ["password", "confirm"],
     change_password: ["current_password", "password", "confirm"],
     delete_account: ["current_password"],
     login: [],

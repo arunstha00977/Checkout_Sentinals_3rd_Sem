@@ -21,6 +21,7 @@ review in the admin panel.
 | Sentinel | Blocks brute-force logins, flags very large orders and bursts of orders, logs attempts to open admin pages. |
 | My account | Shows the customer's details and the time and IP address of their last two logins. |
 | Change password | Asks for the current password first. Wrong guesses count towards the login block. |
+| Forgot password | Sends a reset link that works once, for 30 minutes. In this demo the link is printed in the Flask console instead of emailed. |
 | Login history | Shows the customer's newest 50 login attempts: time, IP address, and success or wrong password. |
 | Delete my account | Asks for the password. Not possible while an order is still waiting to be shipped, or for the only admin. |
 
@@ -46,6 +47,7 @@ review in the admin panel.
 | Password spraying (one password tried on many accounts) | Failed logins for 5 different usernames from one IP address in 15 minutes block logins from that address and raise a HIGH alert | `sentinel.py` |
 | Bot sign-ups | One IP address can create 5 accounts an hour, then registration is refused (error 429) | `sentinel.py`, `auth.py` |
 | Username guessing | Same "Invalid username or password" message for every failure | `auth.py` |
+| Stolen or guessed reset links | Random 256-bit token, only its SHA-256 hash is stored, works once and for 30 minutes, 3 links an hour per account, same reply for unknown emails | `password_reset.py`, `auth.py` |
 | SQL injection | Every query uses `%s` placeholders | `db.py` and all routes |
 | Cross-site scripting (XSS) | Jinja2 auto-escaping, `textContent` in JavaScript, Content Security Policy | templates, `app.py` |
 | Cross-site request forgery (CSRF) | Flask-WTF `CSRFProtect` token on every POST form | `app.py`, templates |
@@ -92,6 +94,7 @@ mysql -u root -p < schema.sql
 # mysql -u root -p < migrations/004_add_password_spray_alert.sql
 # mysql -u root -p < migrations/005_add_registrations.sql
 # mysql -u root -p < migrations/006_add_admin_audit_log.sql
+# mysql -u root -p < migrations/007_add_password_resets.sql
 
 # 4. Settings: copy .env.example to .env and fill in your MySQL password and a secret key
 copy .env.example .env         # Windows  (cp on macOS / Linux)
@@ -132,7 +135,8 @@ db.py             MySQL connection, query helpers, create-admin command
 security.py       login_required, admin_required, safe redirects
 sentinel.py       Security monitor: login and order checks, alerts
 validators.py     Server-side input validation
-auth.py           Register, login, logout
+auth.py           Register, login, logout, forgotten password pages
+password_reset.py Password reset links: create, check, use once
 account.py        My account page, login history, change password, delete account
 shop.py           Product list and details
 pages.py          About, privacy, security and contact pages

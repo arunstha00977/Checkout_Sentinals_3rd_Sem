@@ -40,6 +40,11 @@ class Config:
     SECURITY_LOG_MAX_BYTES = 1024 * 1024
     SECURITY_LOG_BACKUPS = 5
 
+    # Password reset links
+    SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:5000")   # start of the link
+    RESET_LINK_MINUTES = 30               # a link stops working after this
+    MAX_RESET_LINKS_PER_HOUR = 3          # per account
+
     # Sentinel rules
     MAX_FAILED_LOGINS = 5                 # failed logins before the account is blocked
     LOGIN_WINDOW_MINUTES = 15             # ...within this many minutes

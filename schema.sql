@@ -93,6 +93,17 @@ CREATE TABLE IF NOT EXISTS registrations (
     INDEX idx_registrations_ip_time (ip_address, created_at)
 );
 
+-- Password reset links. Only a hash of each token is stored, never the token itself
+CREATE TABLE IF NOT EXISTS password_resets (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT NOT NULL,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    used_at    DATETIME NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_resets_user_time (user_id, created_at)
+);
+
 -- Security alerts raised by the Sentinel (or added by an admin)
 CREATE TABLE IF NOT EXISTS security_alerts (
     id          INT AUTO_INCREMENT PRIMARY KEY,
