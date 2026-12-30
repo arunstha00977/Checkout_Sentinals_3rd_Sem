@@ -100,6 +100,21 @@ CREATE TABLE IF NOT EXISTS security_alerts (
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL
 );
 
+-- Audit log: every change an admin makes (who, what, when, from which IP)
+CREATE TABLE IF NOT EXISTS admin_audit_log (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    admin_id       INT NULL,
+    admin_username VARCHAR(30) NOT NULL,          -- copied so the record survives the account being deleted
+    action         VARCHAR(30) NOT NULL,
+    target_type    VARCHAR(20) NOT NULL,
+    target_id      INT NULL,
+    details        VARCHAR(255) NOT NULL DEFAULT '',
+    ip_address     VARCHAR(45),
+    created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (admin_id) REFERENCES users(id) ON DELETE SET NULL,
+    INDEX idx_audit_time (created_at)
+);
+
 -- A few sample products (their pictures are in static/img/products/sample)
 INSERT INTO products (name, description, price, sale_price, stock, image_filename) VALUES
 ('USB Security Key', 'Hardware key for two-factor authentication.', 4500.00, 3600.00, 25, 'sample/usb-security-key.webp'),

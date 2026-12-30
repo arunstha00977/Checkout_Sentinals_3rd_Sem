@@ -60,6 +60,7 @@ review in the admin panel.
 | Leaking error details | Custom error pages, debug mode off | `app.py` |
 | Misused browser features, HTTPS downgrade | `Permissions-Policy` turns off camera, microphone, location and payment; HSTS sent over HTTPS | `app.py` |
 | Unreported vulnerabilities | `/.well-known/security.txt` says where to report them; `robots.txt` keeps private pages out of search results | `app.py` |
+| Misused admin account | Every admin change (products, sales, alerts, order status, user roles, locks, deletes) is saved in `admin_audit_log` with who, what, when and IP | `audit.py`, `admin.py` |
 | Attacks going unnoticed | Logins, sign-ups and alerts written to `logs/security.log` (rotates at 1 MB, keeps 5 files, line breaks escaped so lines can't be forged) | `security_log.py`, `sentinel.py` |
 
 ## How to run it
