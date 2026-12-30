@@ -1,5 +1,6 @@
 """App configuration. Secrets come from environment variables (.env), never from code."""
 import os
+import tempfile
 from datetime import timedelta
 
 from dotenv import load_dotenv
@@ -30,6 +31,15 @@ class Config:
     # CSRF tokens (Flask-WTF)
     WTF_CSRF_TIME_LIMIT = 3600
 
+    # security.txt (where people should report security problems)
+    SECURITY_CONTACT = os.environ.get("SECURITY_CONTACT", "mailto:security@checkout-sentinels.example")
+    SECURITY_TXT_EXPIRES = "2027-12-31T23:59:59.000Z"
+
+    # Security event log file (rotates at 1 MB, keeps 5 old files)
+    SECURITY_LOG_FILE = os.environ.get("SECURITY_LOG_FILE", os.path.join(os.path.dirname(__file__), "logs", "security.log"))
+    SECURITY_LOG_MAX_BYTES = 1024 * 1024
+    SECURITY_LOG_BACKUPS = 5
+
     # Sentinel rules
     MAX_FAILED_LOGINS = 5                 # failed logins before the account is blocked
     LOGIN_WINDOW_MINUTES = 15             # ...within this many minutes
@@ -47,3 +57,4 @@ class TestConfig(Config):
     SECRET_KEY = "test-secret-key"
     DB_NAME = os.environ.get("TEST_DB_NAME", "checkout_sentinels_test")
     WTF_CSRF_ENABLED = False              # tests post forms directly; one test switches it back on
+    SECURITY_LOG_FILE = os.path.join(tempfile.gettempdir(), "checkout_sentinels_test", "security.log")

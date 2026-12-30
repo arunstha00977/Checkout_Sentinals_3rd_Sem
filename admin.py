@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
+from audit import record_admin_action
 from db import execute, query
 from security import admin_required
 from uploads import delete_product_image, save_product_image
@@ -93,10 +94,13 @@ def product_create():
                 flash(e, "danger")
             product = request.form
         else:
-            execute("""INSERT INTO products (name, description, price, sale_price, stock, image_filename, category_id)
-                       VALUES (%s, %s, %s, %s, %s, %s, %s)""",
-                    (product["name"], product["description"], product["price"], product["sale_price"],
-                     product["stock"], image_filename, chosen_category()))
+            new_id = execute("""INSERT INTO products (name, description, price, sale_price, stock,
+                                                      image_filename, category_id)
+                                VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                             (product["name"], product["description"], product["price"], product["sale_price"],
+                              product["stock"], image_filename, chosen_category()))
+            record_admin_action("product_create", "product", new_id,
+                                f"{product['name']}, price {product['price']}, stock {product['stock']}")
             flash(f"Product '{product['name']}' added.", "success")
             return redirect(url_for("admin.products"))
     return render_template("admin/product_form.html", product=product, editing=False,
@@ -129,6 +133,8 @@ def product_edit(product_id):
                        stock = %s, image_filename = %s, category_id = %s WHERE id = %s""",
                     (cleaned["name"], cleaned["description"], cleaned["price"], cleaned["sale_price"],
                      cleaned["stock"], image_filename, chosen_category(), product_id))
+            record_admin_action("product_update", "product", product_id,
+                                f"{cleaned['name']}, price {cleaned['price']}, stock {cleaned['stock']}")
             flash("Product updated.", "success")
             return redirect(url_for("admin.products"))
     return render_template("admin/product_form.html", product=product, editing=True,
@@ -138,10 +144,11 @@ def product_edit(product_id):
 @bp.route("/products/<int:product_id>/delete", methods=["POST"])
 @admin_required
 def product_delete(product_id):
-    product = query("SELECT image_filename FROM products WHERE id = %s", (product_id,), one=True)
+    product = query("SELECT name, image_filename FROM products WHERE id = %s", (product_id,), one=True)
     execute("DELETE FROM products WHERE id = %s", (product_id,))
     if product:
         delete_product_image(product["image_filename"])
+        record_admin_action("product_delete", "product", product_id, product["name"])
     flash("Product deleted.", "info")
     return redirect(url_for("admin.products"))
 
@@ -169,11 +176,13 @@ def categories(category_id=None):
             form = cleaned
         else:
             if category_id is None:
-                execute("INSERT INTO categories (name, description) VALUES (%s, %s)",
-                        (cleaned["name"], cleaned["description"]))
+                new_id = execute("INSERT INTO categories (name, description) VALUES (%s, %s)",
+                                 (cleaned["name"], cleaned["description"]))
+                record_admin_action("category_create", "category", new_id, cleaned["name"])
             else:
                 execute("UPDATE categories SET name = %s, description = %s WHERE id = %s",
                         (cleaned["name"], cleaned["description"], category_id))
+                record_admin_action("category_update", "category", category_id, cleaned["name"])
             flash(f"Category '{cleaned['name']}' saved.", "success")
             return redirect(url_for("admin.categories"))
     rows = query("""SELECT c.*, COUNT(p.id) AS products FROM categories c
@@ -185,7 +194,10 @@ def categories(category_id=None):
 @bp.route("/categories/<int:category_id>/delete", methods=["POST"])
 @admin_required
 def category_delete(category_id):
+    category = query("SELECT name FROM categories WHERE id = %s", (category_id,), one=True)
     execute("DELETE FROM categories WHERE id = %s", (category_id,))
+    if category:
+        record_admin_action("category_delete", "category", category_id, category["name"])
     flash("Category deleted. Its products are still in the shop.", "info")
     return redirect(url_for("admin.categories"))
 
@@ -205,7 +217,11 @@ def message_status(message_id):
     status = request.form.get("status")
     if status not in ("new", "done"):
         abort(400)
+    message = query("SELECT status FROM contact_messages WHERE id = %s", (message_id,), one=True)
+    if message is None:
+        abort(404)
     execute("UPDATE contact_messages SET status = %s WHERE id = %s", (status, message_id))
+    record_admin_action("message_status", "message", message_id, f"{message['status']} -> {status}")
     flash("Message marked as done." if status == "done" else "Message marked as new.", "success")
     return redirect(url_for("admin.messages"))
 
@@ -213,7 +229,10 @@ def message_status(message_id):
 @bp.route("/messages/<int:message_id>/delete", methods=["POST"])
 @admin_required
 def message_delete(message_id):
+    message = query("SELECT name, email FROM contact_messages WHERE id = %s", (message_id,), one=True)
     execute("DELETE FROM contact_messages WHERE id = %s", (message_id,))
+    if message:
+        record_admin_action("message_delete", "message", message_id, f"from {message['name']} ({message['email']})")
     flash("Message deleted.", "info")
     return redirect(url_for("admin.messages"))
 
@@ -248,11 +267,15 @@ def sale_form(sale_id=None):
             sale = request.form
         else:
             values = (cleaned["title"], cleaned["tagline"], cleaned["starts_at"], cleaned["ends_at"])
+            details = f"{cleaned['title']}, {cleaned['starts_at']} to {cleaned['ends_at']}"
             if sale_id is None:
-                execute("INSERT INTO sales (title, tagline, starts_at, ends_at) VALUES (%s, %s, %s, %s)", values)
+                new_id = execute("INSERT INTO sales (title, tagline, starts_at, ends_at) VALUES (%s, %s, %s, %s)",
+                                 values)
+                record_admin_action("sale_create", "sale", new_id, details)
             else:
                 execute("""UPDATE sales SET title = %s, tagline = %s, starts_at = %s, ends_at = %s
                            WHERE id = %s""", values + (sale_id,))
+                record_admin_action("sale_update", "sale", sale_id, details)
             flash(f"Sale '{cleaned['title']}' saved.", "success")
             return redirect(url_for("admin.sales"))
     return render_template("admin/sale_form.html", sale=sale, editing=sale_id is not None)
@@ -261,7 +284,10 @@ def sale_form(sale_id=None):
 @bp.route("/sales/<int:sale_id>/delete", methods=["POST"])
 @admin_required
 def sale_delete(sale_id):
+    sale = query("SELECT title FROM sales WHERE id = %s", (sale_id,), one=True)
     execute("DELETE FROM sales WHERE id = %s", (sale_id,))
+    if sale:
+        record_admin_action("sale_delete", "sale", sale_id, sale["title"])
     flash("Sale deleted.", "info")
     return redirect(url_for("admin.sales"))
 
@@ -304,9 +330,10 @@ def alert_create():
             for e in errors:
                 flash(e, "danger")
         else:
-            execute("""INSERT INTO security_alerts (alert_type, severity, description, ip_address)
-                       VALUES ('manual', %s, %s, %s)""",
-                    (form["severity"], form["description"], request.remote_addr))
+            new_id = execute("""INSERT INTO security_alerts (alert_type, severity, description, ip_address)
+                                VALUES ('manual', %s, %s, %s)""",
+                             (form["severity"], form["description"], request.remote_addr))
+            record_admin_action("alert_create", "alert", new_id, f"{form['severity']}: {form['description']}")
             flash("Security alert saved.", "success")
             return redirect(url_for("admin.alerts"))
     return render_template("admin/alert_form.html", form=form, severities=SEVERITIES)
@@ -328,6 +355,8 @@ def alert_detail(alert_id):
         else:
             execute("UPDATE security_alerts SET status = %s, severity = %s, admin_notes = %s WHERE id = %s",
                     (status, severity, notes, alert_id))
+            record_admin_action("alert_update", "alert", alert_id,
+                                f"status {alert['status']} -> {status}, severity {alert['severity']} -> {severity}")
             flash("Security alert updated.", "success")
             return redirect(url_for("admin.alerts"))
     return render_template("admin/alert_detail.html", alert=alert, severities=SEVERITIES)
@@ -336,7 +365,10 @@ def alert_detail(alert_id):
 @bp.route("/alerts/<int:alert_id>/delete", methods=["POST"])
 @admin_required
 def alert_delete(alert_id):
+    alert = query("SELECT alert_type, description FROM security_alerts WHERE id = %s", (alert_id,), one=True)
     execute("DELETE FROM security_alerts WHERE id = %s", (alert_id,))
+    if alert:
+        record_admin_action("alert_delete", "alert", alert_id, f"{alert['alert_type']}: {alert['description']}")
     flash("Security alert deleted.", "info")
     return redirect(url_for("admin.alerts"))
 
@@ -372,6 +404,7 @@ def order_detail(order_id):
                 from orders import restore_stock
                 restore_stock(order_id)
             execute("UPDATE orders SET status = %s WHERE id = %s", (new_status, order_id))
+            record_admin_action("order_status", "order", order_id, f"{order['status']} -> {new_status}")
             flash(f"Order #{order_id} is now {new_status}.", "success")
             return redirect(url_for("admin.orders"))
     items = query("SELECT * FROM order_items WHERE order_id = %s", (order_id,))
@@ -400,7 +433,13 @@ def user_update(user_id):
     if role not in ("customer", "admin"):
         flash("Please choose a valid role.", "danger")
     else:
+        user = query("SELECT username, role, is_locked FROM users WHERE id = %s", (user_id,), one=True)
+        if user is None:
+            abort(404)
         execute("UPDATE users SET role = %s, is_locked = %s WHERE id = %s", (role, locked, user_id))
+        record_admin_action("user_update", "user", user_id,
+                            f"{user['username']}: role {user['role']} -> {role}, "
+                            f"locked {bool(user['is_locked'])} -> {locked}")
         flash("User updated.", "success")
     return redirect(url_for("admin.users"))
 
@@ -411,6 +450,9 @@ def user_delete(user_id):
     if user_id == g.user["id"]:
         flash("You cannot delete your own account here.", "warning")
     else:
+        user = query("SELECT username, email FROM users WHERE id = %s", (user_id,), one=True)
         execute("DELETE FROM users WHERE id = %s", (user_id,))
+        if user:
+            record_admin_action("user_delete", "user", user_id, f"{user['username']} ({user['email']})")
         flash("User deleted.", "info")
     return redirect(url_for("admin.users"))

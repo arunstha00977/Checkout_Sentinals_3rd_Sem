@@ -120,6 +120,21 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Audit log: every change an admin makes (who, what, when, from which IP)
+CREATE TABLE IF NOT EXISTS admin_audit_log (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    admin_id       INT NULL,
+    admin_username VARCHAR(30) NOT NULL,          -- copied so the record survives the account being deleted
+    action         VARCHAR(30) NOT NULL,
+    target_type    VARCHAR(20) NOT NULL,
+    target_id      INT NULL,
+    details        VARCHAR(255) NOT NULL DEFAULT '',
+    ip_address     VARCHAR(45),
+    created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (admin_id) REFERENCES users(id) ON DELETE SET NULL,
+    INDEX idx_audit_time (created_at)
+);
+
 -- Sample categories and products (their pictures are in static/img/products/sample)
 INSERT INTO categories (id, name, description) VALUES
 (1, 'Laptop', 'Keep your screen, camera and laptop to yourself.'),
