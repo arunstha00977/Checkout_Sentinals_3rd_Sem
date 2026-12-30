@@ -30,6 +30,10 @@ class Config:
     # CSRF tokens (Flask-WTF)
     WTF_CSRF_TIME_LIMIT = 3600
 
+    # security.txt (where people should report security problems)
+    SECURITY_CONTACT = os.environ.get("SECURITY_CONTACT", "mailto:security@checkout-sentinels.example")
+    SECURITY_TXT_EXPIRES = "2027-12-31T23:59:59.000Z"
+
     # Sentinel rules
     MAX_FAILED_LOGINS = 5                 # failed logins before the account is blocked
     LOGIN_WINDOW_MINUTES = 15             # ...within this many minutes

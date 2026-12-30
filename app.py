@@ -1,7 +1,7 @@
 """Checkout Sentinels - a secure online shop with a built-in security monitor."""
 import os
 
-from flask import Flask, g, render_template, url_for
+from flask import Flask, Response, g, render_template, request, url_for
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import db
@@ -41,7 +41,32 @@ def create_app(config_class=Config):
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'"
         )
+        # The shop never needs the camera, microphone, location or payment APIs, so turn them off
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
+        # HSTS tells the browser "only ever use HTTPS here". Only send it over HTTPS,
+        # otherwise a local http:// test site could become unreachable.
+        if request.is_secure:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return response
+
+    @app.route("/robots.txt")
+    def robots_txt():
+        # Asks search engines not to index private pages. This is NOT security: anyone can
+        # still open these URLs, so every one of them is protected by login and role checks too.
+        lines = ["User-agent: *"]
+        lines += [f"Disallow: {path}" for path in ("/admin/", "/account/", "/auth/", "/cart", "/checkout", "/orders")]
+        return Response("\n".join(lines) + "\n", mimetype="text/plain")
+
+    @app.route("/.well-known/security.txt")
+    def security_txt():
+        # Standard file (RFC 9116) that tells security researchers how to report a vulnerability
+        body = (
+            f"Contact: {app.config['SECURITY_CONTACT']}\n"
+            f"Expires: {app.config['SECURITY_TXT_EXPIRES']}\n"
+            "Preferred-Languages: en, ne\n"
+            f"Canonical: {request.url_root}.well-known/security.txt\n"
+        )
+        return Response(body, mimetype="text/plain")
 
     @app.template_global()
     def product_image_url(product):

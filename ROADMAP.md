@@ -33,7 +33,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [ ] Day 22: Audit log table recording every admin action
 - [ ] Day 23: Audit log viewer in the admin panel
 - [ ] Day 24: Session timeout warning in JavaScript
-- [ ] Day 25: Extra security headers (Permissions-Policy, HSTS when on HTTPS), security.txt and robots.txt
+- [x] Day 25: Extra security headers (Permissions-Policy, HSTS when on HTTPS), security.txt and robots.txt
 - [ ] Day 26: Log security events to a rotating log file
 
 ## Shop features
