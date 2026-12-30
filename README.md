@@ -58,6 +58,9 @@ review in the admin panel.
 | Malicious file upload | Images only: extension allow-list, real image bytes checked, 2 MB limit, saved under a random name | `uploads.py`, `config.py` |
 | Leaking secrets | Secret key and DB password come from `.env`, which is git-ignored | `config.py`, `.gitignore` |
 | Leaking error details | Custom error pages, debug mode off | `app.py` |
+| Misused browser features, HTTPS downgrade | `Permissions-Policy` turns off camera, microphone, location and payment; HSTS sent over HTTPS | `app.py` |
+| Unreported vulnerabilities | `/.well-known/security.txt` says where to report them; `robots.txt` keeps private pages out of search results | `app.py` |
+| Attacks going unnoticed | Logins, sign-ups and alerts written to `logs/security.log` (rotates at 1 MB, keeps 5 files, line breaks escaped so lines can't be forged) | `security_log.py`, `sentinel.py` |
 
 ## How to run it
 

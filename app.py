@@ -8,6 +8,7 @@ import db
 from config import Config
 from sale import countdown_parts, current_sale
 from security import load_logged_in_user
+from security_log import setup_security_log
 
 csrf = CSRFProtect()
 
@@ -19,6 +20,7 @@ def create_app(config_class=Config):
 
     csrf.init_app(app)   # every POST form must carry a valid CSRF token
     db.init_app(app)
+    setup_security_log(app)
     app.before_request(load_logged_in_user)
 
     import account

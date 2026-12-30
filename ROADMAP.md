@@ -34,7 +34,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [ ] Day 23: Audit log viewer in the admin panel
 - [ ] Day 24: Session timeout warning in JavaScript
 - [x] Day 25: Extra security headers (Permissions-Policy, HSTS when on HTTPS), security.txt and robots.txt
-- [ ] Day 26: Log security events to a rotating log file
+- [x] Day 26: Log security events to a rotating log file
 
 ## Shop features
 - [ ] Day 27: Add to cart without reloading (Fetch API with async/await, try/catch and response status checks), with an "Added" message and live cart count

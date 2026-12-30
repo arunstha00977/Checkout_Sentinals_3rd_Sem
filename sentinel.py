@@ -11,9 +11,12 @@ Rules (limits are set in config.py):
   * Order burst  - too many orders from one account in a few minutes is flagged (HIGH alert).
   * Access denied - a logged-in customer trying to open an admin page raises a LOW alert.
 """
+import logging
+
 from flask import current_app, request
 
 from db import execute, query
+from security_log import log_event
 
 
 def client_ip():
@@ -21,6 +24,9 @@ def client_ip():
 
 
 def raise_alert(alert_type, severity, description, user_id=None, order_id=None):
+    level = logging.WARNING if severity == "high" else logging.INFO
+    log_event("ALERT", level, type=alert_type, severity=severity, user_id=user_id,
+              order_id=order_id, description=description)
     return execute(
         """INSERT INTO security_alerts
                (alert_type, severity, description, user_id, order_id, ip_address)
@@ -92,6 +98,7 @@ def record_login(username, success, user_id=None):
         "INSERT INTO login_attempts (username, ip_address, success) VALUES (%s, %s, %s)",
         (username[:30], client_ip(), success),
     )
+    log_event("LOGIN_OK" if success else "LOGIN_FAILED", username=username[:30], user_id=user_id)
     if not success:
         failures = recent_failed_logins(username)
         if failures == current_app.config["MAX_FAILED_LOGINS"]:
@@ -119,6 +126,7 @@ def is_registration_blocked():
 
 def record_registration():
     execute("INSERT INTO registrations (ip_address) VALUES (%s)", (client_ip(),))
+    log_event("REGISTER")
 
 
 # ---------- Orders ----------
