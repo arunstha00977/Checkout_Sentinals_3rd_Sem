@@ -1,7 +1,7 @@
 """Admin panel. Every route here needs the 'admin' role (role-based access control)."""
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
-from audit import record_admin_action
+from audit import TARGET_TYPES, record_admin_action
 from db import execute, query
 from security import admin_required
 from uploads import delete_product_image, save_product_image
@@ -335,3 +335,42 @@ def user_delete(user_id):
             record_admin_action("user_delete", "user", user_id, f"{user['username']} ({user['email']})")
         flash("User deleted.", "info")
     return redirect(url_for("admin.users"))
+
+
+# ---------- Audit log (read only: nobody can edit or delete entries here) ----------
+
+AUDIT_PAGE_SIZE = 25
+
+
+@bp.route("/audit")
+@admin_required
+def audit_log():
+    """Who changed what, newest first. Can be filtered by admin and by kind of target."""
+    # Everyone who appears in the log, including admins whose account was deleted later
+    admins = [row["admin_username"] for row in
+              query("SELECT DISTINCT admin_username FROM admin_audit_log ORDER BY admin_username")]
+    admin_name = request.args.get("admin", "")
+    target = request.args.get("target", "")
+    if admin_name not in admins:
+        admin_name = ""
+    if target not in TARGET_TYPES:
+        target = ""
+
+    # The conditions are fixed text; the values always go in through %s placeholders
+    where = " WHERE 1 = 1"
+    params = ()
+    if admin_name:
+        where += " AND admin_username = %s"
+        params += (admin_name,)
+    if target:
+        where += " AND target_type = %s"
+        params += (target,)
+
+    total = query("SELECT COUNT(*) AS n FROM admin_audit_log" + where, params, one=True)["n"]
+    pages = max(1, (total + AUDIT_PAGE_SIZE - 1) // AUDIT_PAGE_SIZE)
+    page = request.args.get("page", 1, type=int)
+    page = min(max(page, 1), pages)    # keep the page number between 1 and the last page
+    entries = query("SELECT * FROM admin_audit_log" + where + " ORDER BY id DESC LIMIT %s OFFSET %s",
+                    params + (AUDIT_PAGE_SIZE, (page - 1) * AUDIT_PAGE_SIZE))
+    return render_template("admin/audit_log.html", entries=entries, admins=admins, targets=TARGET_TYPES,
+                           admin_name=admin_name, target=target, total=total, page=page, pages=pages)

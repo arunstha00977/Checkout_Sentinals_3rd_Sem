@@ -31,7 +31,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [x] Day 20: Limit registrations per IP to slow down bot sign-ups
 - [x] Day 21: Password reset with hashed, single-use, expiring tokens (link printed to console for the demo)
 - [x] Day 22: Audit log table recording every admin action
-- [ ] Day 23: Audit log viewer in the admin panel
+- [x] Day 23: Audit log viewer in the admin panel
 - [ ] Day 24: Session timeout warning in JavaScript
 - [x] Day 25: Extra security headers (Permissions-Policy, HSTS when on HTTPS), security.txt and robots.txt
 - [x] Day 26: Log security events to a rotating log file

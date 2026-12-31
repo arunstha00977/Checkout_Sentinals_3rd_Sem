@@ -16,6 +16,9 @@ ACTIONS = (
     "user_update", "user_delete",
 )
 
+# The kinds of thing an action can change (the target_type column)
+TARGET_TYPES = ("product", "sale", "alert", "order", "user")
+
 
 def record_admin_action(action, target_type, target_id=None, details=""):
     """Save one admin action. Call it right after the change has been saved."""

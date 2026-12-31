@@ -5,7 +5,8 @@
         {% for endpoint, label, group in (
             ("admin.dashboard", "Dashboard", "dashboard"), ("admin.products", "Products", "product"),
             ("admin.sales", "Sales", "sale"), ("admin.orders", "Orders", "order"),
-            ("admin.users", "Users", "user"), ("admin.alerts", "Security alerts", "alert")) %}
+            ("admin.users", "Users", "user"), ("admin.alerts", "Security alerts", "alert"),
+            ("admin.audit_log", "Audit log", "audit")) %}
         <a href="{{ url_for(endpoint) }}" {% if request.endpoint.startswith("admin." + group) %}aria-current="page"{% endif %}>{{ label }}</a>
         {% endfor %}
     </nav>
