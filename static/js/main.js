@@ -147,3 +147,65 @@ if (countdown) {
     };
     const timer = setInterval(tick, 1000);
 }
+
+// ----- Session timeout warning -----
+// The server ends the session after 30 minutes without opening a page. This only warns the user first.
+const timeoutWarning = document.getElementById("timeout-warning");
+if (timeoutWarning) {
+    const title = timeoutWarning.querySelector(".timeout-title");
+    const clock = timeoutWarning.querySelector(".timeout-clock");
+    const stayForm = timeoutWarning.querySelector("form");
+    const stayButton = stayForm.querySelector("button");
+    const warnSeconds = Number(timeoutWarning.dataset.warnSeconds);
+
+    // The end time is kept in localStorage because every open tab shares one session:
+    // opening a page in one tab also moves the end time for the others.
+    const saveEnd = (secondsLeft) => localStorage.setItem("sessionEndsAt", Date.now() + secondsLeft * 1000);
+    const secondsLeft = () => Math.ceil((Number(localStorage.getItem("sessionEndsAt")) - Date.now()) / 1000);
+
+    const goToLogin = () => {
+        clearInterval(sessionTimer);
+        const next = encodeURIComponent(location.pathname + location.search);
+        location.href = `${timeoutWarning.dataset.loginUrl}?timeout=1&next=${next}`;
+    };
+
+    const checkSession = () => {
+        const left = secondsLeft();
+        if (left < 0) {                  // one second late, so the server has ended the session too
+            goToLogin();
+            return;
+        }
+        const warn = left <= warnSeconds;
+        if (warn && timeoutWarning.hidden) title.textContent = "Are you still there?";
+        if (!warn) title.textContent = "";
+        timeoutWarning.hidden = !warn;
+        clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    };
+
+    stayForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        stayButton.disabled = true;
+        try {
+            const response = await fetch(stayForm.action, { method: "POST", body: new FormData(stayForm) });
+            if (response.ok) {
+                const data = await response.json();
+                saveEnd(data.seconds_left);
+                // Put the new CSRF token in every form, so a page left open for hours still works
+                document.querySelectorAll('input[name="csrf_token"]').forEach((input) => {
+                    input.value = data.csrf_token;
+                });
+                checkSession();
+            } else if (response.status === 401) {
+                goToLogin();             // already logged out, for example in another tab
+            } else {
+                title.textContent = "That did not work. Please refresh the page.";
+            }
+        } catch (error) {
+            title.textContent = "We could not reach the shop. Check your connection and try again.";
+        }
+        stayButton.disabled = false;
+    });
+
+    saveEnd(Number(timeoutWarning.dataset.secondsLeft));
+    const sessionTimer = setInterval(checkSession, 1000);
+}

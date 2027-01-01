@@ -49,7 +49,7 @@ review in the admin panel.
 | Cross-site scripting (XSS) | Jinja2 auto-escaping, `textContent` in JavaScript, Content Security Policy | templates, `app.py` |
 | Cross-site request forgery (CSRF) | Flask-WTF `CSRFProtect` token on every POST form | `app.py`, templates |
 | Clickjacking | `X-Frame-Options: DENY` | `app.py` |
-| Session hijacking | HttpOnly and SameSite cookies, new session on login, 30 minute expiry | `config.py`, `auth.py` |
+| Session hijacking | HttpOnly and SameSite cookies, new session on login, 30 minute expiry with a warning 2 minutes before | `config.py`, `auth.py` |
 | Unauthorised access | `login_required` and `admin_required` decorators (role-based access) | `security.py` |
 | Reading other people's orders (IDOR) | Orders are only shown to their owner or an admin | `orders.py` |
 | Price tampering | Prices always come from the database, never from the form | `orders.py` |

@@ -337,6 +337,12 @@ td .thumb { min-width: 48px; }
 .alert-list li { padding-block: var(--space-3); border-top: 1px solid var(--line); }
 .alert-list a { margin-inline: var(--space-2); }
 
+/* ----- Session timeout warning ----- */
+.timeout-warning { position: fixed; inset: auto var(--space-4) var(--space-4) auto; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); max-width: calc(100% - 2rem); padding: var(--space-4) var(--space-5); background: var(--amber); color: var(--ink); border-radius: var(--radius); }
+.timeout-warning[hidden] { display: none; }
+.timeout-title { font-weight: 700; }
+.timeout-clock { font-variant-numeric: tabular-nums; }
+
 /* ----- Footer ----- */
 .site-footer { background: var(--ink); color: #c9c9c4; padding-block: var(--space-7) var(--space-5); font-size: .9375rem; }
 .footer-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--space-6); }
