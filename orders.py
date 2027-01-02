@@ -1,13 +1,14 @@
 """Cart, checkout and the customer's own orders."""
 from decimal import Decimal
 
-from flask import (Blueprint, abort, flash, g, redirect, render_template, request,
+from flask import (Blueprint, abort, flash, g, jsonify, redirect, render_template, request,
                    session, url_for)
 
 import sentinel
 from db import execute, get_db, query
 from sale import apply_sale
 from security import login_required
+from shop import featured_products
 from validators import parse_quantity, validate_checkout
 
 bp = Blueprint("orders", __name__)
@@ -42,37 +43,42 @@ def cart_items():
 
 
 # ---------- Cart ----------
+# Anyone can fill a cart. Logging in is only needed at checkout.
 
 @bp.route("/cart")
-@login_required
 def cart():
     items, total = cart_items()
-    return render_template("cart/cart.html", items=items, total=total)
+    suggestions = [] if items else featured_products(limit=4)
+    return render_template("cart/cart.html", items=items, total=total, suggestions=suggestions)
 
 
 @bp.route("/cart/add/<int:product_id>", methods=["POST"])
-@login_required
 def cart_add(product_id):
     product = query("SELECT id, name, stock FROM products WHERE id = %s", (product_id,), one=True)
     if product is None:
         abort(404)
-    qty = parse_quantity(request.form.get("quantity", 1))
-    if qty is None:
-        flash("Quantity must be between 1 and 99.", "danger")
-        return redirect(url_for("shop.product_detail", product_id=product_id))
     cart = get_cart()
-    new_qty = cart.get(str(product_id), 0) + qty
-    if new_qty > product["stock"]:
-        flash(f"Sorry, only {product['stock']} of {product['name']} in stock.", "warning")
+    in_cart = cart.get(str(product_id), 0)
+    qty = parse_quantity(request.form.get("quantity", 1))
+    added = False
+    if qty is None or in_cart + qty > 99:
+        message, category = "You can order between 1 and 99 of each product.", "danger"
+    elif in_cart + qty > product["stock"]:
+        message, category = f"Sorry, only {product['stock']} of {product['name']} in stock.", "warning"
     else:
-        cart[str(product_id)] = new_qty
+        cart[str(product_id)] = in_cart + qty
         session.modified = True
-        flash(f"Added {product['name']} to your cart.", "success")
+        added = True
+        message, category = f"Added {product['name']} to your cart.", "success"
+
+    # main.js asks for JSON so the page does not reload. Without JavaScript the form still works.
+    if request.accept_mimetypes.best == "application/json":
+        return jsonify(added=added, message=message, cart_count=sum(cart.values()))
+    flash(message, category)
     return redirect(url_for("orders.cart"))
 
 
 @bp.route("/cart/update/<int:product_id>", methods=["POST"])
-@login_required
 def cart_update(product_id):
     cart = get_cart()
     qty = parse_quantity(request.form.get("quantity"))
@@ -89,7 +95,6 @@ def cart_update(product_id):
 
 
 @bp.route("/cart/remove/<int:product_id>", methods=["POST"])
-@login_required
 def cart_remove(product_id):
     get_cart().pop(str(product_id), None)
     session.modified = True

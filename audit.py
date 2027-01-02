@@ -10,15 +10,17 @@ from db import execute
 
 ACTIONS = (
     "product_create", "product_update", "product_delete",
+    "category_create", "category_update", "category_delete",
     "sale_create", "sale_update", "sale_delete",
     "coupon_create", "coupon_update", "coupon_delete",
     "alert_create", "alert_update", "alert_delete",
     "order_status",
     "user_update", "user_delete",
+    "message_status", "message_delete",
 )
 
 # The kinds of thing an action can change (the target_type column)
-TARGET_TYPES = ("product", "sale", "coupon", "alert", "order", "user")
+TARGET_TYPES = ("product", "category", "sale", "coupon", "alert", "order", "user", "message")
 
 
 def record_admin_action(action, target_type, target_id=None, details=""):

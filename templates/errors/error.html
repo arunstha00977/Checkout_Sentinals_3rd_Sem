@@ -5,6 +5,9 @@
     <p class="error-code">{{ code }}</p>
     <h1>{{ title }}</h1>
     <p>{{ message }}</p>
-    <a class="btn" href="{{ url_for('index') }}">Go to the homepage</a>
+    <div class="actions page-actions">
+        <a class="btn" href="{{ url_for('index') }}">Go to the homepage</a>
+        <a class="btn btn-outline" href="{{ url_for('pages.contact') }}">Contact us</a>
+    </div>
 </section>
 {% endblock %}

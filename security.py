@@ -1,5 +1,6 @@
 """Login and role checks used by the routes."""
 from functools import wraps
+from urllib.parse import urlsplit
 
 from flask import abort, flash, g, redirect, request, session, url_for
 
@@ -26,7 +27,9 @@ def login_required(view):
     def wrapped(*args, **kwargs):
         if g.user is None:
             flash("Please log in to continue.", "warning")
-            return redirect(url_for("auth.login", next=request.path))
+            # after a form post, come back to the page the form was on (its own address only accepts POST)
+            back = request.path if request.method == "GET" else urlsplit(request.referrer or "").path
+            return redirect(url_for("auth.login", next=back or None))
         return view(*args, **kwargs)
     return wrapped
 

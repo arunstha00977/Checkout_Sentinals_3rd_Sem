@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<article class="prose">
+    <h1>A small shop with a guard on duty</h1>
+    <p class="lead">Checkout Sentinels sells hardware that protects your accounts, files, phone and laptop. The shop itself is built the way we think every shop should be: it watches its own logins and orders for trouble.</p>
+    <h2>What we sell</h2>
+    <p>Security keys, encrypted drives, signal-blocking pouches, privacy filters and other gear. <a href="{{ url_for('shop.products') }}">See all products</a>.</p>
+    <h2>Who made this</h2>
+    <p>This is a student project for ST5041CMD The Internet and Web Technologies, made with Flask and MySQL. The products, prices and orders are for demonstration, so nothing is shipped.</p>
+</article>
+{% endblock %}

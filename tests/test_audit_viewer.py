@@ -113,3 +113,15 @@ def test_customers_and_visitors_cannot_read_the_log(app, client):
     response = client.get("/admin/audit")
     assert response.status_code == 403
     assert "secret change" not in response.get_data(as_text=True)
+
+
+def test_every_logged_target_can_be_filtered():
+    """Each kind of target that admin.py logs must be in the filter list."""
+    import re
+    from pathlib import Path
+
+    from audit import TARGET_TYPES
+
+    source = (Path(__file__).parent.parent / "admin.py").read_text(encoding="utf-8")
+    logged = set(re.findall(r'record_admin_action\([^)]*?"[a-z_]+", "([a-z]+)"', source))
+    assert logged == set(TARGET_TYPES)

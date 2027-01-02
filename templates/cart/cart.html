@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf, checkout_steps %}
+{% from "_macros.html" import csrf, checkout_steps, product_card %}
 {% block title %}Your cart{% endblock %}
 {% block content %}
 {% if items %}
@@ -15,10 +15,10 @@
                 <h2><a href="{{ url_for('shop.product_detail', product_id=p.id) }}">{{ p.name }}</a></h2>
                 <p class="hint">{{ p.price|npr }} each{% if p.old_price %}, normally {{ p.old_price|npr }}{% endif %}</p>
                 <div class="actions">
-                    <form class="actions" method="post" action="{{ url_for('orders.cart_update', product_id=p.id) }}">
+                    <form class="actions" data-auto-submit method="post" action="{{ url_for('orders.cart_update', product_id=p.id) }}">
                         {{ csrf() }}
                         <input class="qty" type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ [p.stock, 99]|min }}" aria-label="Quantity of {{ p.name }}">
-                        <button class="btn btn-small btn-outline" type="submit">Update</button>
+                        <button class="btn btn-small btn-outline no-js-only" type="submit">Update</button>
                     </form>
                     <form method="post" action="{{ url_for('orders.cart_remove', product_id=p.id) }}">
                         {{ csrf() }}
@@ -34,12 +34,21 @@
         <p class="total"><span>Total</span> <strong>{{ total|npr }}</strong></p>
         <a class="btn btn-large btn-block" href="{{ url_for('orders.checkout') }}">Checkout</a>
         <p class="hint">Stock and prices are checked again when you place the order.</p>
+        {% if not g.user %}<p class="hint">You will log in or register next. Your cart stays as it is.</p>{% endif %}
     </aside>
 </div>
 {% else %}
-<div class="empty-state">
+<div class="empty-state" data-cart-page>
     <h1>Your cart is empty</h1>
     <a class="btn" href="{{ url_for('shop.products') }}">See all products</a>
 </div>
+{% if suggestions %}
+<section aria-labelledby="suggestions-heading">
+    <h2 id="suggestions-heading">Popular right now</h2>
+    <div class="product-grid grid-four">
+        {% for p in suggestions %}{{ product_card(p) }}{% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endif %}
 {% endblock %}

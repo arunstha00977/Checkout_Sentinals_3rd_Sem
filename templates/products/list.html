@@ -1,25 +1,41 @@
 {% extends "base.html" %}
 {% from "_macros.html" import product_card %}
-{% block title %}Shop{% endblock %}
+{% block title %}{{ category.name if category else "Shop" }}{% endblock %}
 {% block content %}
 {% set sale = current_sale() %}
-<header class="page-head">
-    <h1>{% if search %}Results for “{{ search }}”{% elif on_sale %}{{ sale.title }}{% else %}All products{% endif %}</h1>
-    {% if sale %}
+<h1>{% if search %}Results for “{{ search }}”{% elif category %}{{ category.name }}{% elif on_sale %}{{ sale.title }}{% else %}All products{% endif %}</h1>
+{% set keep = {"q": search or none, "sort": sort if sort != "name" else none} %}
+<div class="filters">
     <nav class="tabs" aria-label="Filter products">
-        <a href="{{ url_for('shop.products', q=search or none) }}" {% if not on_sale %}aria-current="page"{% endif %}>All</a>
-        <a href="{{ url_for('shop.products', sale=1, q=search or none) }}" {% if on_sale %}aria-current="page"{% endif %}>On sale</a>
+        <a href="{{ url_for('shop.products', **keep) }}" {% if not on_sale and not category %}aria-current="page"{% endif %}>All</a>
+        {% for c in categories %}
+        <a href="{{ url_for('shop.products', category=c.id, **keep) }}" {% if category and category.id == c.id %}aria-current="page"{% endif %}>{{ c.name }}</a>
+        {% endfor %}
+        {% if sale %}
+        <a href="{{ url_for('shop.products', sale=1, **keep) }}" {% if on_sale %}aria-current="page"{% endif %}>On sale</a>
+        {% endif %}
     </nav>
-    {% endif %}
-</header>
+    <form class="sort" method="get" data-auto-submit>
+        {% if search %}<input type="hidden" name="q" value="{{ search }}">{% endif %}
+        {% if category %}<input type="hidden" name="category" value="{{ category.id }}">{% endif %}
+        {% if on_sale %}<input type="hidden" name="sale" value="1">{% endif %}
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+            {% for key, option in sorts.items() %}
+            <option value="{{ key }}" {{ "selected" if key == sort }}>{{ option[0] }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-small btn-outline no-js-only" type="submit">Sort</button>
+    </form>
+</div>
 
 {% if products %}
-<div class="product-grid">
+<div class="product-grid grid-four">
     {% for p in products %}{{ product_card(p, "h2") }}{% endfor %}
 </div>
 {% else %}
 <div class="empty-state">
-    <p>{% if search %}Nothing matches “{{ search }}”. Try a shorter word.{% else %}No products here yet.{% endif %}</p>
+    <p>{% if search %}Nothing matches “{{ search }}”{% if category or on_sale %} here{% endif %}. Try a shorter word.{% else %}No products here yet.{% endif %}</p>
     <a class="btn" href="{{ url_for('shop.products') }}">See all products</a>
 </div>
 {% endif %}

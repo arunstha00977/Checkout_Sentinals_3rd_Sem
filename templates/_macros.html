@@ -21,7 +21,7 @@
         <p class="product-text">{{ p.description or "" }}</p>
         {{ price(p) }}
         {% if p.stock > 0 %}
-        <form method="post" action="{{ url_for('orders.cart_add', product_id=p.id) }}">
+        <form method="post" action="{{ url_for('orders.cart_add', product_id=p.id) }}" data-cart-add>
             {{ csrf() }}
             <input type="hidden" name="quantity" value="1">
             <button class="btn btn-outline" type="submit" aria-label="Add {{ p.name }} to cart">Add to cart</button>
@@ -48,4 +48,15 @@
         {% if loop.index == current %}aria-current="step"{% endif %}>{{ step }}</li>
     {% endfor %}
 </ol>
+{% endmacro %}
+
+{# main.js ticks each rule as the password in the box above meets it #}
+{% macro password_rules() %}
+<ul class="rules" id="password-rules">
+    <li data-rule="length">At least 8 characters</li>
+    <li data-rule="upper">An uppercase letter</li>
+    <li data-rule="lower">A lowercase letter</li>
+    <li data-rule="number">A number</li>
+    <li data-rule="symbol">A symbol, like ! or @</li>
+</ul>
 {% endmacro %}

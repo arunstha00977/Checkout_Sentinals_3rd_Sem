@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1>Messages</h1>
+{% for m in messages %}
+<article class="message">
+    <header>
+        <h2>{{ m.name }}</h2>
+        <span class="tag tag-{{ 'open' if m.status == 'new' else 'resolved' }}">{{ m.status }}</span>
+        <time class="hint" datetime="{{ m.created_at.isoformat() }}">{{ m.created_at.strftime("%Y-%m-%d %H:%M") }}</time>
+    </header>
+    <p class="message-text">{{ m.message }}</p>
+    <div class="actions">
+        <a class="btn btn-small" href="mailto:{{ m.email|urlencode|replace("%40", "@") }}">Reply to {{ m.email }}</a>
+        <form method="post" action="{{ url_for('admin.message_status', message_id=m.id) }}">
+            {{ csrf() }}
+            <input type="hidden" name="status" value="{{ 'done' if m.status == 'new' else 'new' }}">
+            <button class="btn btn-small btn-outline" type="submit">Mark as {{ "done" if m.status == "new" else "new" }}</button>
+        </form>
+        <form method="post" action="{{ url_for('admin.message_delete', message_id=m.id) }}" data-confirm="Delete the message from {{ m.name }}?">
+            {{ csrf() }}
+            <button class="btn btn-small btn-danger" type="submit">Delete</button>
+        </form>
+    </div>
+</article>
+{% else %}
+<p class="hint">No messages yet. They arrive here from the <a href="{{ url_for('pages.contact') }}">contact page</a>.</p>
+{% endfor %}
+{% endblock %}

@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf %}
+{% from "_macros.html" import csrf, password_rules %}
 {% block title %}Register{% endblock %}
 {% block content %}
+<div class="auth">
 <section class="form-card">
     <h1>Create an account</h1>
     <form method="post" novalidate data-validate="register">
@@ -19,8 +20,7 @@
         <div class="form-group">
             <label for="password">Password</label>
             <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
-            <span class="hint">At least 8 characters with uppercase, lowercase, a number and a symbol.</span>
-            <span class="hint" id="strength"></span>
+            {{ password_rules() }}
         </div>
         <div class="form-group">
             <label for="confirm">Confirm password</label>
@@ -30,4 +30,8 @@
     </form>
     <p class="form-foot">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
 </section>
+<div class="auth-art art-red">
+    <img src="{{ url_for('static', filename='img/products/sample/encrypted-usb-drive.webp') }}" alt="" width="1000" height="1000">
+</div>
+</div>
 {% endblock %}

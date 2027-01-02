@@ -67,6 +67,23 @@ def test_sale_actions_are_logged(app, client, admin_id):
     assert only_row(app, "sale_delete")["details"] == "New Year Sale"
 
 
+def test_category_actions_are_logged(app, client, admin_id):
+    client.post("/admin/categories", data={"name": "Travel", "description": ""})
+    category_id = only_row(app, "category_create")["target_id"]
+    client.post(f"/admin/categories/{category_id}/edit", data={"name": "Trips", "description": ""})
+    assert only_row(app, "category_update")["details"] == "Trips"
+    client.post(f"/admin/categories/{category_id}/delete")
+    assert only_row(app, "category_delete")["details"] == "Trips"
+
+
+def test_message_actions_are_logged(app, client, admin_id):
+    client.post("/contact", data={"name": "Asha", "email": "asha@example.com", "message": "Is this in stock?"})
+    client.post("/admin/messages/1/status", data={"status": "done"})
+    assert only_row(app, "message_status")["details"] == "new -> done"
+    client.post("/admin/messages/1/delete")
+    assert only_row(app, "message_delete")["details"] == "from Asha (asha@example.com)"
+
+
 def test_alert_actions_are_logged(app, client, admin_id):
     client.post("/admin/alerts/new", data={"severity": "low", "description": "Phishing email reported"})
     created = only_row(app, "alert_create")
