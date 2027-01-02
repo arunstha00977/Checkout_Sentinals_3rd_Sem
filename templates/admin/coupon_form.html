@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}{{ "Edit" if editing else "Add" }} coupon{% endblock %}
+{% macro when(value) %}{{ value.strftime("%Y-%m-%dT%H:%M") if value.strftime is defined else value }}{% endmacro %}
+{% block content %}
+<section class="form-card">
+    <h1>{{ "Edit coupon" if editing else "Add coupon" }}</h1>
+    <form method="post" novalidate data-validate="coupon">
+        {{ csrf() }}
+        <div class="form-group">
+            <label for="code">Code</label>
+            <input type="text" id="code" name="code" value="{{ coupon.code }}" required minlength="3" maxlength="20" autocomplete="off" placeholder="SAVE10">
+            <small class="hint">Letters and numbers only. Saved in capital letters.</small>
+        </div>
+        <div class="form-pair">
+            <div class="form-group">
+                <label for="discount_type">Discount type</label>
+                <select id="discount_type" name="discount_type">
+                    <option value="percent" {{ "selected" if coupon.discount_type == "percent" }}>Percent off</option>
+                    <option value="fixed" {{ "selected" if coupon.discount_type == "fixed" }}>NPR off</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="discount_value">Discount</label>
+                <input type="number" id="discount_value" name="discount_value" value="{{ coupon.discount_value }}" required min="0.01" step="0.01">
+                <small class="hint">At most 90 percent or NPR 100,000.</small>
+            </div>
+        </div>
+        <div class="form-pair">
+            <div class="form-group">
+                <label for="min_order">Minimum order (NPR)</label>
+                <input type="number" id="min_order" name="min_order" value="{{ coupon.min_order }}" min="0" step="0.01">
+                <small class="hint">Leave empty for no minimum. An NPR discount needs one at least as big as the discount.</small>
+            </div>
+            <div class="form-group">
+                <label for="expires_at">Expires</label>
+                <input type="datetime-local" id="expires_at" name="expires_at" value="{{ when(coupon.expires_at) }}" required>
+            </div>
+        </div>
+        <div class="form-group checkbox-row">
+            <label><input type="checkbox" name="is_active" value="1" {{ "checked" if coupon.is_active }}> Switched on</label>
+        </div>
+        <div class="actions">
+            <button class="btn" type="submit">Save</button>
+            <a class="btn btn-outline" href="{{ url_for('admin.coupons') }}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

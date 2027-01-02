@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<p class="hint">Every change made in the admin panel, newest first. Entries cannot be edited or deleted here.</p>
+<form class="filter-form" method="get" action="{{ url_for('admin.audit_log') }}">
+    <div>
+        <label for="admin">Admin</label>
+        <select id="admin" name="admin">
+            <option value="">Everyone</option>
+            {% for name in admins %}
+            <option value="{{ name }}" {{ "selected" if name == admin_name }}>{{ name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="target">Changed</label>
+        <select id="target" name="target">
+            <option value="">Anything</option>
+            {% for t in targets %}
+            <option value="{{ t }}" {{ "selected" if t == target }}>{{ "Categories" if t == "category" else t|capitalize ~ "s" }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="btn" type="submit">Filter</button>
+    {% if admin_name or target %}<a href="{{ url_for('admin.audit_log') }}">Clear</a>{% endif %}
+</form>
+<div class="table-wrap">
+<table>
+    <thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for e in entries %}
+        <tr>
+            <td><time datetime="{{ e.created_at.isoformat() }}">{{ e.created_at.strftime("%Y-%m-%d %H:%M") }}</time></td>
+            <td>{{ e.admin_username }}{% if e.admin_id is none %} <span class="hint">(deleted account)</span>{% endif %}</td>
+            <td>{{ e.action.replace("_", " ")|capitalize }}</td>
+            <td>{{ e.target_type|capitalize }}{% if e.target_id is not none %} #{{ e.target_id }}{% endif %}</td>
+            <td>{{ e.details or "-" }}</td>
+            <td>{{ e.ip_address or "-" }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6">{{ "No entries match this filter." if admin_name or target else "No admin changes recorded yet." }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% if pages > 1 %}
+<nav class="actions" aria-label="Audit log pages">
+    {% if page > 1 %}<a class="btn btn-small btn-outline" href="{{ url_for('admin.audit_log', admin=admin_name or none, target=target or none, page=page - 1) }}">Newer</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a class="btn btn-small btn-outline" href="{{ url_for('admin.audit_log', admin=admin_name or none, target=target or none, page=page + 1) }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

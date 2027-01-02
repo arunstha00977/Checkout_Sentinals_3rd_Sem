@@ -31,8 +31,8 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [x] Day 20: Limit registrations per IP to slow down bot sign-ups
 - [x] Day 21: Password reset with hashed, single-use, expiring tokens (link printed to console for the demo)
 - [x] Day 22: Audit log table recording every admin action
-- [ ] Day 23: Audit log viewer in the admin panel
-- [ ] Day 24: Session timeout warning in JavaScript
+- [x] Day 23: Audit log viewer in the admin panel
+- [x] Day 24: Session timeout warning in JavaScript
 - [x] Day 25: Extra security headers (Permissions-Policy, HSTS when on HTTPS), security.txt and robots.txt
 - [x] Day 26: Log security events to a rotating log file
 
@@ -41,7 +41,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [x] Day 28: Live product search using the Fetch API and a JSON endpoint
 - [x] Day 29: Product categories table with admin CRUD
 - [x] Day 30: Filter the shop by category
-- [ ] Day 31: Coupon codes table with admin CRUD and validation
+- [x] Day 31: Coupon codes table with admin CRUD and validation
 - [ ] Day 32: Apply coupons at checkout (server-side price calculation)
 - [ ] Day 33: Product reviews: customers post, admins delete, output escaped
 - [x] Day 34: Contact form that saves messages, with admin inbox (read, mark done, delete)

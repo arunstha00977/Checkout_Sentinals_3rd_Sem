@@ -3,11 +3,11 @@ from datetime import date, timedelta
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
-from audit import record_admin_action
+from audit import TARGET_TYPES, record_admin_action
 from db import execute, query
 from security import admin_required
 from uploads import delete_product_image, save_product_image
-from validators import validate_category, validate_product, validate_sale
+from validators import validate_category, validate_coupon, validate_product, validate_sale
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -292,6 +292,73 @@ def sale_delete(sale_id):
     return redirect(url_for("admin.sales"))
 
 
+# ---------- Coupons CRUD ----------
+
+@bp.route("/coupons")
+@admin_required
+def coupons():
+    rows = query("""SELECT *, CASE WHEN expires_at <= NOW() THEN 'expired'
+                                   WHEN is_active THEN 'active'
+                                   ELSE 'off' END AS state
+                    FROM coupons ORDER BY id DESC""")
+    return render_template("admin/coupons.html", coupons=rows)
+
+
+@bp.route("/coupons/new", methods=["GET", "POST"])
+@bp.route("/coupons/<int:coupon_id>/edit", methods=["GET", "POST"])
+@admin_required
+def coupon_form(coupon_id=None):
+    coupon = {"code": "", "discount_type": "percent", "discount_value": "", "min_order": "",
+              "expires_at": "", "is_active": True}
+    if coupon_id is not None:
+        coupon = query("SELECT * FROM coupons WHERE id = %s", (coupon_id,), one=True)
+        if coupon is None:
+            abort(404)
+    if request.method == "POST":
+        errors, cleaned = validate_coupon(request.form.get("code"), request.form.get("discount_type"),
+                                          request.form.get("discount_value"), request.form.get("min_order"),
+                                          request.form.get("expires_at"))
+        is_active = request.form.get("is_active") == "1"
+        # "id <> 0" is true for every coupon, so a new coupon is compared with all of them
+        if not errors and query("SELECT id FROM coupons WHERE code = %s AND id <> %s",
+                                (cleaned["code"], coupon_id or 0), one=True):
+            errors.append("That coupon code already exists.")
+        if errors:
+            for e in errors:
+                flash(e, "danger")
+            coupon = dict(request.form, is_active=is_active)
+        else:
+            values = (cleaned["code"], cleaned["discount_type"], cleaned["discount_value"],
+                      cleaned["min_order"], cleaned["expires_at"], is_active)
+            details = (f"{cleaned['code']}, {cleaned['discount_type']} {cleaned['discount_value']}, "
+                       f"min order {cleaned['min_order']}, expires {cleaned['expires_at']}, "
+                       f"{'on' if is_active else 'off'}")
+            if coupon_id is None:
+                new_id = execute("""INSERT INTO coupons (code, discount_type, discount_value, min_order,
+                                                         expires_at, is_active)
+                                    VALUES (%s, %s, %s, %s, %s, %s)""", values)
+                record_admin_action("coupon_create", "coupon", new_id, details)
+            else:
+                execute("""UPDATE coupons SET code = %s, discount_type = %s, discount_value = %s,
+                           min_order = %s, expires_at = %s, is_active = %s WHERE id = %s""",
+                        values + (coupon_id,))
+                record_admin_action("coupon_update", "coupon", coupon_id, details)
+            flash(f"Coupon '{cleaned['code']}' saved.", "success")
+            return redirect(url_for("admin.coupons"))
+    return render_template("admin/coupon_form.html", coupon=coupon, editing=coupon_id is not None)
+
+
+@bp.route("/coupons/<int:coupon_id>/delete", methods=["POST"])
+@admin_required
+def coupon_delete(coupon_id):
+    coupon = query("SELECT code FROM coupons WHERE id = %s", (coupon_id,), one=True)
+    execute("DELETE FROM coupons WHERE id = %s", (coupon_id,))
+    if coupon:
+        record_admin_action("coupon_delete", "coupon", coupon_id, coupon["code"])
+    flash("Coupon deleted.", "info")
+    return redirect(url_for("admin.coupons"))
+
+
 # ---------- Security alerts CRUD ----------
 
 ALERT_TYPES = ("brute_force", "password_spray", "large_order", "order_burst", "access_denied", "manual")
@@ -456,3 +523,42 @@ def user_delete(user_id):
             record_admin_action("user_delete", "user", user_id, f"{user['username']} ({user['email']})")
         flash("User deleted.", "info")
     return redirect(url_for("admin.users"))
+
+
+# ---------- Audit log (read only: nobody can edit or delete entries here) ----------
+
+AUDIT_PAGE_SIZE = 25
+
+
+@bp.route("/audit")
+@admin_required
+def audit_log():
+    """Who changed what, newest first. Can be filtered by admin and by kind of target."""
+    # Everyone who appears in the log, including admins whose account was deleted later
+    admins = [row["admin_username"] for row in
+              query("SELECT DISTINCT admin_username FROM admin_audit_log ORDER BY admin_username")]
+    admin_name = request.args.get("admin", "")
+    target = request.args.get("target", "")
+    if admin_name not in admins:
+        admin_name = ""
+    if target not in TARGET_TYPES:
+        target = ""
+
+    # The conditions are fixed text; the values always go in through %s placeholders
+    where = " WHERE 1 = 1"
+    params = ()
+    if admin_name:
+        where += " AND admin_username = %s"
+        params += (admin_name,)
+    if target:
+        where += " AND target_type = %s"
+        params += (target,)
+
+    total = query("SELECT COUNT(*) AS n FROM admin_audit_log" + where, params, one=True)["n"]
+    pages = max(1, (total + AUDIT_PAGE_SIZE - 1) // AUDIT_PAGE_SIZE)
+    page = request.args.get("page", 1, type=int)
+    page = min(max(page, 1), pages)    # keep the page number between 1 and the last page
+    entries = query("SELECT * FROM admin_audit_log" + where + " ORDER BY id DESC LIMIT %s OFFSET %s",
+                    params + (AUDIT_PAGE_SIZE, (page - 1) * AUDIT_PAGE_SIZE))
+    return render_template("admin/audit_log.html", entries=entries, admins=admins, targets=TARGET_TYPES,
+                           admin_name=admin_name, target=target, total=total, page=page, pages=pages)

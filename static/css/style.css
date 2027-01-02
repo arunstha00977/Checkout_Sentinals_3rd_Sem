@@ -304,7 +304,9 @@ input.invalid, textarea.invalid { border-color: var(--red); }
 .record-wide dt { color: var(--ink); font-weight: 650; }
 
 /* ----- "Added to cart" note and confirm box ----- */
-.toast { position: fixed; z-index: 20; right: var(--space-5); bottom: var(--space-5); max-width: calc(100vw - 2rem); display: flex; align-items: center; gap: var(--space-5); padding: var(--space-4) var(--space-5); background: var(--ink); color: var(--paper); }
+/* Messages in the corner sit above each other, so the cart message never covers the logout warning */
+.notices { position: fixed; z-index: 20; right: var(--space-5); bottom: var(--space-5); max-width: calc(100vw - 2rem); display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-3); }
+.toast { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-4) var(--space-5); background: var(--ink); color: var(--paper); border: 1px solid #4a4a47; }
 .toast[hidden] { display: none; }
 .toast a { font-weight: 700; white-space: nowrap; }
 .toast a:hover { color: var(--amber); }
@@ -346,6 +348,10 @@ input.invalid, textarea.invalid { border-color: var(--red); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .page-actions { margin-top: var(--space-6); }
 
+.filter-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-4); margin-block: var(--space-4); }
+.filter-form + .table-wrap table { min-width: 46rem; }      /* phones scroll the log sideways instead of squeezing it */
+.filter-form + .table-wrap time { white-space: nowrap; }
+.filter-form label { display: block; font-weight: 600; font-size: .9375rem; margin-bottom: var(--space-1); }
 .tabs { display: flex; gap: var(--space-5); margin-bottom: var(--space-4); }
 .page-head .tabs { margin-bottom: 0; }
 .tabs a { text-decoration: none; padding-block: var(--space-2); color: var(--muted); font-weight: 550; }
@@ -455,6 +461,12 @@ td .thumb { min-width: 48px; }
 .alert-list li { padding-block: var(--space-3); border-top: 1px solid var(--line); }
 .alert-list a { margin-inline: var(--space-2); }
 
+/* ----- Session timeout warning ----- */
+.timeout-warning { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); padding: var(--space-4) var(--space-5); background: var(--amber); color: var(--ink); border-radius: var(--radius); }
+.timeout-warning[hidden] { display: none; }
+.timeout-title { font-weight: 700; }
+.timeout-clock { font-variant-numeric: tabular-nums; }
+
 /* ----- Footer ----- */
 .site-footer { background: var(--ink); color: #c9c9c4; padding-block: var(--space-7) var(--space-5); font-size: .9375rem; }
 .footer-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--space-6); }
@@ -511,7 +523,8 @@ td .thumb { min-width: 48px; }
     .record-wide { grid-template-columns: minmax(0, 1fr); }
     .record-wide dd { border-top: 0; padding-top: 0; }
     .record-wide dt { padding-bottom: var(--space-1); }
-    .toast { left: 1rem; right: 1rem; bottom: 1rem; justify-content: space-between; }
+    .notices { left: 1rem; right: 1rem; bottom: 1rem; align-items: stretch; }
+    .toast, .timeout-warning { justify-content: space-between; }
     .bar-value { font-size: .6875rem; }
     .footer-about { grid-column: 1 / -1; }
     .record { grid-template-columns: 5.5rem minmax(0, 1fr); }

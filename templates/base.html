@@ -113,9 +113,27 @@
         </div>
         <p class="wrap footer-note">&copy; 2026 Checkout Sentinels. Coursework for ST5041CMD The Internet and Web Technologies.</p>
     </footer>
-    <div class="toast" id="toast" role="status" hidden>
-        <p></p>
-        <a href="{{ url_for('orders.cart') }}">View cart</a>
+    <div class="notices">
+        <div class="toast" id="toast" role="status" hidden>
+            <p></p>
+            <a href="{{ url_for('orders.cart') }}">View cart</a>
+        </div>
+        {% if g.user %}
+        {# main.js shows this shortly before the session ends. The server is what really ends it. #}
+        <section class="timeout-warning" id="timeout-warning" aria-label="Session timeout" hidden
+                 data-seconds-left="{{ config.PERMANENT_SESSION_LIFETIME.total_seconds()|int }}"
+                 data-warn-seconds="{{ config.SESSION_WARNING_SECONDS }}"
+                 data-login-url="{{ url_for('auth.login') }}">
+            <div class="timeout-text">
+                <p class="timeout-title" role="alert"></p>
+                <p>Logging out in <span class="timeout-clock"></span></p>
+            </div>
+            <form method="post" action="{{ url_for('auth.keep_alive') }}">
+                {{ csrf() }}
+                <button class="btn" type="submit">Stay logged in</button>
+            </form>
+        </section>
+        {% endif %}
     </div>
     <dialog class="confirm" id="confirm-dialog" aria-labelledby="confirm-text">
         <p id="confirm-text"></p>

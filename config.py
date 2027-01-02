@@ -22,7 +22,8 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True        # JavaScript cannot read the session cookie
     SESSION_COOKIE_SAMESITE = "Lax"       # helps against CSRF
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"  # set 1 when using HTTPS
-    PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
+    PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)   # counted from the last page the user opened
+    SESSION_WARNING_SECONDS = 120         # the browser shows a warning this long before the session ends
 
     # Product image uploads
     MAX_IMAGE_BYTES = 2 * 1024 * 1024     # 2 MB per image

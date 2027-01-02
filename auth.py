@@ -1,5 +1,6 @@
 """Registration, login, logout and password reset."""
-from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
+from flask_wtf.csrf import generate_csrf
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import sentinel
@@ -93,6 +94,20 @@ def logout():
     session.clear()
     flash("You have been logged out.", "info")
     return redirect(url_for("index"))
+
+
+@bp.route("/keep-alive", methods=["POST"])
+def keep_alive():
+    """Called by main.js when the user clicks "Stay logged in" on the timeout warning.
+
+    Flask sends a fresh session cookie with every response, so this request restarts the 30 minutes.
+    """
+    if g.user is None:
+        return jsonify(error="Your session has ended."), 401
+    return jsonify(
+        seconds_left=int(current_app.permanent_session_lifetime.total_seconds()),
+        csrf_token=generate_csrf(),     # the old token on the page would expire after an hour
+    )
 
 
 @bp.route("/forgot", methods=["GET", "POST"])
