@@ -41,7 +41,7 @@ One improvement a day. Each item is finished, tested and committed on its own da
 - [ ] Day 28: Live product search using the Fetch API and a JSON endpoint
 - [ ] Day 29: Product categories table with admin CRUD
 - [ ] Day 30: Filter the shop by category
-- [ ] Day 31: Coupon codes table with admin CRUD and validation
+- [x] Day 31: Coupon codes table with admin CRUD and validation
 - [ ] Day 32: Apply coupons at checkout (server-side price calculation)
 - [ ] Day 33: Product reviews: customers post, admins delete, output escaped
 - [ ] Day 34: Contact form that saves messages, with admin inbox (read, mark done, delete)

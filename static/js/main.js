@@ -16,6 +16,13 @@ const rules = {
     price: (v) => (v !== "" && Number(v) >= 0) || "Price must be 0 or more.",
     sale_price: (v, form) => v === "" || (Number(v) > 0 && Number(v) < Number(form.price.value)) || "Must be above 0 and lower than the normal price.",
     stock: (v) => (Number.isInteger(Number(v)) && v !== "" && Number(v) >= 0) || "Stock must be a whole number, 0 or more.",
+    code: (v) => /^[A-Za-z0-9]{3,20}$/.test(v) || "3-20 letters or numbers, with no spaces.",
+    discount_value: (v, form) => {
+        const highest = form.discount_type.value === "percent" ? 90 : 100000;
+        return (Number(v) > 0 && Number(v) <= highest) || `Must be above 0 and at most ${highest}.`;
+    },
+    min_order: (v, form) => form.discount_type.value !== "fixed" || Number(v) >= Number(form.discount_value.value) || "Must be at least as much as the discount.",
+    expires_at: (v) => v !== "" || "Choose an expiry date.",
 };
 
 // Which fields to check on which form (the form's data-validate attribute)
@@ -28,6 +35,7 @@ const formFields = {
     login: [],
     checkout: ["full_name", "phone", "address"],
     product: ["name", "price", "sale_price", "stock"],
+    coupon: ["code", "discount_value", "min_order", "expires_at"],
 };
 
 function passwordProblems(pw) {

@@ -11,6 +11,7 @@ from decimal import Decimal, InvalidOperation
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,30}\Z")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}\Z")
 PHONE_RE = re.compile(r"^(98|97)[0-9]{8}\Z")      # Nepali mobile number, digits 0-9 only
+COUPON_RE = re.compile(r"^[A-Z0-9]{3,20}\Z")
 NAME_RE = re.compile(r"^[A-Za-z][A-Za-z .'-]{1,99}\Z")
 
 
@@ -112,6 +113,41 @@ def validate_sale(title, tagline, starts_at, ends_at):
     except ValueError:
         errors.append("Choose a start and an end date.")
     return errors, {"title": title, "tagline": tagline, "starts_at": starts_at, "ends_at": ends_at}
+
+
+def validate_coupon(code, discount_type, discount_value, min_order, expires_at):
+    """Return (errors, cleaned_values). Codes are saved in capitals, so save10 and SAVE10 are the same."""
+    errors = []
+    code = (code or "").strip().upper()
+    if not COUPON_RE.match(code):
+        errors.append("Code must be 3-20 letters or numbers, with no spaces.")
+    if discount_type not in ("percent", "fixed"):
+        errors.append("Choose a discount type.")
+    try:
+        discount_value = Decimal(discount_value).quantize(Decimal("0.01"))
+        # 90% is the limit, so a typing mistake can never make an order free
+        highest = Decimal("90") if discount_type == "percent" else Decimal("100000")
+        if not 0 < discount_value <= highest:
+            raise InvalidOperation
+    except (InvalidOperation, TypeError, ValueError):
+        errors.append("Discount must be above 0, and at most 90 percent or NPR 100,000.")
+        discount_value = None
+    try:
+        min_order = Decimal((min_order or "").strip() or "0").quantize(Decimal("0.01"))    # empty means no minimum
+        if not 0 <= min_order <= Decimal("10000000"):
+            raise InvalidOperation
+    except InvalidOperation:
+        errors.append("Minimum order must be a number between 0 and 10,000,000.")
+        min_order = None
+    if discount_type == "fixed" and discount_value is not None and min_order is not None and min_order < discount_value:
+        errors.append("The minimum order must be at least as much as the discount.")
+    try:
+        expires_at = datetime.strptime(expires_at or "", "%Y-%m-%dT%H:%M")
+    except ValueError:
+        errors.append("Choose an expiry date.")
+        expires_at = None
+    return errors, {"code": code, "discount_type": discount_type, "discount_value": discount_value,
+                    "min_order": min_order, "expires_at": expires_at}
 
 
 def validate_checkout(full_name, phone, address, payment_method):

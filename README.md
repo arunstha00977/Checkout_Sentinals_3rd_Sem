@@ -16,7 +16,7 @@ review in the admin panel.
 | Sale events | Homepage with a live countdown, discount labels and an "On sale" filter. Sale prices switch on and off with the sale dates. |
 | Cart and checkout | Progress steps, update quantities, remove items, checkout form with validation, stock checked inside a database transaction. |
 | My orders | Customers see only their own orders and can cancel pending ones. |
-| Admin panel | Dashboard, product CRUD, order review and status changes, user roles and locking, security alerts, audit log viewer. |
+| Admin panel | Dashboard, product CRUD, coupon codes, order review and status changes, user roles and locking, security alerts, audit log viewer. |
 | Sentinel | Blocks brute-force logins, flags very large orders and bursts of orders, logs attempts to open admin pages. |
 | My account | Shows the customer's details and the time and IP address of their last two logins. |
 | Change password | Asks for the current password first. Wrong guesses count towards the login block. |
@@ -30,6 +30,7 @@ review in the admin panel.
 |-------|--------|------|--------|--------|
 | Products (admin) | Add product (with optional image) | Shop and admin list | Edit product, replace or remove image | Delete product (image file deleted too) |
 | Sales (admin) | Add sale with start and end time | Homepage and admin list | Edit name, text or dates | Delete sale |
+| Coupons (admin) | Add code with percent or NPR discount, minimum order and expiry | Admin list with active, off or expired | Edit any value, switch on or off | Delete coupon |
 | Security alerts (admin) | Sentinel raises them, or admin reports an incident | Alerts list and detail | Change status, severity, notes | Delete alert |
 | Orders | Checkout | My orders, admin orders | Admin changes status, customer cancels | Removed with the user |
 | Users | Register, `create-admin` command | Admin users list | Admin changes role or locks account | Admin deletes user, customer deletes own account |
@@ -62,7 +63,7 @@ review in the admin panel.
 | Leaking error details | Custom error pages, debug mode off | `app.py` |
 | Misused browser features, HTTPS downgrade | `Permissions-Policy` turns off camera, microphone, location and payment; HSTS sent over HTTPS | `app.py` |
 | Unreported vulnerabilities | `/.well-known/security.txt` says where to report them; `robots.txt` keeps private pages out of search results | `app.py` |
-| Misused admin account | Every admin change (products, sales, alerts, order status, user roles, locks, deletes) is saved in `admin_audit_log` with who, what, when and IP, and admins can read it at `/admin/audit` | `audit.py`, `admin.py` |
+| Misused admin account | Every admin change (products, sales, coupons, alerts, order status, user roles, locks, deletes) is saved in `admin_audit_log` with who, what, when and IP, and admins can read it at `/admin/audit` | `audit.py`, `admin.py` |
 | Attacks going unnoticed | Logins, sign-ups and alerts written to `logs/security.log` (rotates at 1 MB, keeps 5 files, line breaks escaped so lines can't be forged) | `security_log.py`, `sentinel.py` |
 
 ## How to run it
@@ -90,6 +91,7 @@ mysql -u root -p < schema.sql
 # mysql -u root -p < migrations/005_add_registrations.sql
 # mysql -u root -p < migrations/006_add_admin_audit_log.sql
 # mysql -u root -p < migrations/007_add_password_resets.sql
+# mysql -u root -p < migrations/008_add_coupons.sql
 
 # 4. Settings: copy .env.example to .env and fill in your MySQL password and a secret key
 copy .env.example .env         # Windows  (cp on macOS / Linux)
@@ -136,7 +138,7 @@ account.py        My account page, login history, change password, delete accoun
 shop.py           Product list and details
 sale.py           Which sale is running, sale prices, countdown
 orders.py         Cart, checkout, my orders
-admin.py          Admin panel: products, sales, orders, users, alerts, audit log
+admin.py          Admin panel: products, sales, coupons, orders, users, alerts, audit log
 uploads.py        Safe product image uploads (type, size and random file name checks)
 schema.sql        Database tables and sample products
 migrations/       SQL changes for databases created with an older schema.sql

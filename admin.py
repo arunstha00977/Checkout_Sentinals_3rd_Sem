@@ -5,7 +5,7 @@ from audit import TARGET_TYPES, record_admin_action
 from db import execute, query
 from security import admin_required
 from uploads import delete_product_image, save_product_image
-from validators import validate_product, validate_sale
+from validators import validate_coupon, validate_product, validate_sale
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -169,6 +169,73 @@ def sale_delete(sale_id):
         record_admin_action("sale_delete", "sale", sale_id, sale["title"])
     flash("Sale deleted.", "info")
     return redirect(url_for("admin.sales"))
+
+
+# ---------- Coupons CRUD ----------
+
+@bp.route("/coupons")
+@admin_required
+def coupons():
+    rows = query("""SELECT *, CASE WHEN expires_at <= NOW() THEN 'expired'
+                                   WHEN is_active THEN 'active'
+                                   ELSE 'off' END AS state
+                    FROM coupons ORDER BY id DESC""")
+    return render_template("admin/coupons.html", coupons=rows)
+
+
+@bp.route("/coupons/new", methods=["GET", "POST"])
+@bp.route("/coupons/<int:coupon_id>/edit", methods=["GET", "POST"])
+@admin_required
+def coupon_form(coupon_id=None):
+    coupon = {"code": "", "discount_type": "percent", "discount_value": "", "min_order": "",
+              "expires_at": "", "is_active": True}
+    if coupon_id is not None:
+        coupon = query("SELECT * FROM coupons WHERE id = %s", (coupon_id,), one=True)
+        if coupon is None:
+            abort(404)
+    if request.method == "POST":
+        errors, cleaned = validate_coupon(request.form.get("code"), request.form.get("discount_type"),
+                                          request.form.get("discount_value"), request.form.get("min_order"),
+                                          request.form.get("expires_at"))
+        is_active = request.form.get("is_active") == "1"
+        # "id <> 0" is true for every coupon, so a new coupon is compared with all of them
+        if not errors and query("SELECT id FROM coupons WHERE code = %s AND id <> %s",
+                                (cleaned["code"], coupon_id or 0), one=True):
+            errors.append("That coupon code already exists.")
+        if errors:
+            for e in errors:
+                flash(e, "danger")
+            coupon = dict(request.form, is_active=is_active)
+        else:
+            values = (cleaned["code"], cleaned["discount_type"], cleaned["discount_value"],
+                      cleaned["min_order"], cleaned["expires_at"], is_active)
+            details = (f"{cleaned['code']}, {cleaned['discount_type']} {cleaned['discount_value']}, "
+                       f"min order {cleaned['min_order']}, expires {cleaned['expires_at']}, "
+                       f"{'on' if is_active else 'off'}")
+            if coupon_id is None:
+                new_id = execute("""INSERT INTO coupons (code, discount_type, discount_value, min_order,
+                                                         expires_at, is_active)
+                                    VALUES (%s, %s, %s, %s, %s, %s)""", values)
+                record_admin_action("coupon_create", "coupon", new_id, details)
+            else:
+                execute("""UPDATE coupons SET code = %s, discount_type = %s, discount_value = %s,
+                           min_order = %s, expires_at = %s, is_active = %s WHERE id = %s""",
+                        values + (coupon_id,))
+                record_admin_action("coupon_update", "coupon", coupon_id, details)
+            flash(f"Coupon '{cleaned['code']}' saved.", "success")
+            return redirect(url_for("admin.coupons"))
+    return render_template("admin/coupon_form.html", coupon=coupon, editing=coupon_id is not None)
+
+
+@bp.route("/coupons/<int:coupon_id>/delete", methods=["POST"])
+@admin_required
+def coupon_delete(coupon_id):
+    coupon = query("SELECT code FROM coupons WHERE id = %s", (coupon_id,), one=True)
+    execute("DELETE FROM coupons WHERE id = %s", (coupon_id,))
+    if coupon:
+        record_admin_action("coupon_delete", "coupon", coupon_id, coupon["code"])
+    flash("Coupon deleted.", "info")
+    return redirect(url_for("admin.coupons"))
 
 
 # ---------- Security alerts CRUD ----------
